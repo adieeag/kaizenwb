@@ -1,0 +1,1746 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Kaizen Wellbeing — Org Therapy Management System v2</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&family=Playfair+Display:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --teal:#1A7A7A;--teal-light:#E6F4F4;--teal-mid:#B2DCDC;--teal-dark:#0D5555;
+  --warm:#F7F5F0;--white:#FFFFFF;--ink:#1A1A1A;--ink2:#4A4A4A;--ink3:#888;
+  --border:#E2E2DC;--red:#C0392B;--green:#1D7A4A;--amber:#B45309;
+  --shadow:0 1px 3px rgba(0,0,0,0.06),0 4px 12px rgba(0,0,0,0.04);
+  --radius:10px;--radius-lg:16px;
+}
+body{font-family:'DM Sans',sans-serif;background:var(--warm);color:var(--ink);min-height:100vh;font-size:14px;line-height:1.6}
+.shell{display:flex;height:100vh;overflow:hidden}
+.sidebar{width:240px;background:var(--white);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0}
+.main{flex:1;overflow-y:auto;background:var(--warm)}
+.brand{padding:20px 20px 16px;border-bottom:1px solid var(--border)}
+.brand-logo{font-family:'Playfair Display',serif;font-size:15px;color:var(--teal);font-weight:500}
+.brand-sub{font-size:10px;color:var(--ink3);letter-spacing:0.08em;text-transform:uppercase;margin-top:2px}
+.role-switcher{padding:12px 16px;border-bottom:1px solid var(--border)}
+.role-switcher label{font-size:10px;color:var(--ink3);letter-spacing:0.06em;text-transform:uppercase;display:block;margin-bottom:6px}
+.role-select{width:100%;padding:7px 10px;border:1px solid var(--border);border-radius:7px;font-family:inherit;font-size:13px;background:var(--warm);color:var(--ink);cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2 4l4 4 4-4' stroke='%23888' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center}
+.nav{flex:1;padding:12px 0;overflow-y:auto}
+.nav-item{display:flex;align-items:center;gap:9px;padding:8px 16px;cursor:pointer;font-size:13px;color:var(--ink2);border-left:3px solid transparent;transition:all 0.15s}
+.nav-item:hover{background:var(--teal-light);color:var(--teal)}
+.nav-item.active{background:var(--teal-light);color:var(--teal);border-left-color:var(--teal);font-weight:500}
+.nav-icon{opacity:0.6;flex-shrink:0;font-size:14px}
+.nav-item.active .nav-icon,.nav-item:hover .nav-icon{opacity:1}
+.sidebar-footer{padding:14px 16px;border-top:1px solid var(--border)}
+.user-chip{display:flex;align-items:center;gap:8px}
+.avatar{width:28px;height:28px;border-radius:50%;background:var(--teal-light);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--teal);font-weight:600;flex-shrink:0}
+.user-name{font-size:12px;font-weight:500;color:var(--ink)}
+.user-role{font-size:10px;color:var(--ink3)}
+.topbar{background:var(--white);border-bottom:1px solid var(--border);padding:0 28px;height:52px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10}
+.page-title{font-family:'Playfair Display',serif;font-size:18px;color:var(--ink);font-weight:400}
+.topbar-right{display:flex;align-items:center;gap:12px}
+.back-btn{display:none;align-items:center;gap:6px;font-size:12px;color:var(--ink3);cursor:pointer;padding:5px 10px;border-radius:7px;border:1px solid var(--border);background:var(--white);font-family:inherit;transition:all 0.15s;margin-right:8px}
+.back-btn:hover{color:var(--teal);border-color:var(--teal)}
+.back-btn.visible{display:flex}
+.alert-bar{background:var(--teal);color:var(--white);padding:7px 28px;font-size:12px;display:flex;align-items:center;gap:8px}
+.alert-bar.warning{background:#92400E}
+.dot{width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,0.7);flex-shrink:0}
+.page{display:none;padding:24px 28px}
+.page.active{display:block}
+.section-heading{font-family:'Playfair Display',serif;font-size:22px;font-weight:400;color:var(--ink);margin-bottom:4px}
+.section-sub{font-size:13px;color:var(--ink3);margin-bottom:20px}
+.card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px;box-shadow:var(--shadow)}
+.card-title{font-size:13px;font-weight:600;color:var(--ink);margin-bottom:14px;display:flex;align-items:center;gap:7px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.metric{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px}
+.metric-label{font-size:11px;color:var(--ink3);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:6px}
+.metric-value{font-size:26px;font-weight:300;color:var(--ink);line-height:1}
+.metric-sub{font-size:11px;color:var(--ink3);margin-top:5px}
+.metric-value.teal{color:var(--teal)}.metric-value.green{color:var(--green)}.metric-value.red{color:var(--red)}.metric-value.amber{color:var(--amber)}
+.session-item{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;display:flex;align-items:center;gap:14px;margin-bottom:10px}
+.session-item:last-child{margin-bottom:0}
+.session-time{text-align:center;min-width:54px}
+.session-time .time{font-size:15px;font-weight:500;color:var(--teal)}
+.session-time .date{font-size:10px;color:var(--ink3)}
+.session-divider{width:1px;height:36px;background:var(--border);flex-shrink:0}
+.session-info{flex:1;min-width:0}
+.session-name{font-size:13px;font-weight:500;color:var(--ink)}
+.session-meta{font-size:11px;color:var(--ink3);margin-top:2px}
+.session-actions{display:flex;gap:6px;flex-shrink:0;flex-wrap:wrap}
+.btn{padding:7px 14px;border-radius:7px;font-family:inherit;font-size:12px;font-weight:500;cursor:pointer;border:1px solid var(--border);background:var(--white);color:var(--ink2);transition:all 0.15s;white-space:nowrap}
+.btn:hover{background:var(--warm);border-color:var(--teal);color:var(--teal)}
+.btn-primary{background:var(--teal);color:var(--white);border-color:var(--teal)}
+.btn-primary:hover{background:var(--teal-dark);color:var(--white)}
+.btn-sm{padding:5px 10px;font-size:11px}
+.btn-danger{border-color:#FECACA;color:var(--red);background:#FEF2F2}
+.btn-danger:hover{background:#FEE2E2}
+.btn-warn{border-color:#FDE68A;color:var(--amber);background:#FFFBEB}
+.btn-warn:hover{background:#FEF3C7}
+.btn-success{border-color:#A7F3D0;color:var(--green);background:#ECFDF5}
+.btn-success:hover{background:#D1FAE5}
+.badge{display:inline-flex;align-items:center;padding:3px 8px;border-radius:20px;font-size:10px;font-weight:600;letter-spacing:0.04em;text-transform:uppercase}
+.badge-teal{background:var(--teal-light);color:var(--teal)}
+.badge-green{background:#ECFDF5;color:var(--green)}
+.badge-red{background:#FEF2F2;color:var(--red)}
+.badge-amber{background:#FFFBEB;color:var(--amber)}
+.badge-gray{background:#F3F4F6;color:#6B7280}
+.badge-blue{background:#EFF6FF;color:#1E40AF}
+.progress-wrap{background:#F3F4F6;border-radius:20px;height:8px;overflow:hidden;margin:6px 0}
+.progress-fill{height:100%;border-radius:20px;background:var(--teal)}
+.progress-fill.warning{background:var(--amber)}
+.progress-fill.danger{background:var(--red)}
+.data-table{width:100%;border-collapse:collapse}
+.data-table th{font-size:11px;font-weight:600;color:var(--ink3);text-transform:uppercase;letter-spacing:0.06em;padding:8px 12px;border-bottom:1px solid var(--border);text-align:left}
+.data-table td{padding:11px 12px;border-bottom:1px solid var(--border);font-size:13px;color:var(--ink)}
+.data-table tr:last-child td{border-bottom:none}
+.data-table tr:hover td{background:var(--warm)}
+.form-row{margin-bottom:16px}
+.form-label{display:block;font-size:11px;font-weight:600;color:var(--ink2);letter-spacing:0.04em;text-transform:uppercase;margin-bottom:6px}
+.form-input{width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:8px;font-family:inherit;font-size:13px;color:var(--ink);background:var(--white);transition:border-color 0.15s}
+.form-input:focus{outline:none;border-color:var(--teal)}
+.form-select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2 4l4 4 4-4' stroke='%23888' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;background-color:var(--white)}
+.notice{background:var(--teal-light);border:1px solid var(--teal-mid);border-radius:var(--radius);padding:12px 14px;font-size:12px;color:var(--teal-dark);margin-bottom:16px;line-height:1.6}
+.notice.warn{background:#FFFBEB;border-color:#FDE68A;color:#92400E}
+.notice.info{background:#EFF6FF;border-color:#BFDBFE;color:#1E40AF}
+.divider{height:1px;background:var(--border);margin:20px 0}
+.toggle-wrap{display:flex;background:#F3F4F6;border-radius:8px;padding:3px;gap:2px;margin-bottom:16px}
+.toggle-btn{flex:1;padding:6px 10px;text-align:center;font-size:12px;font-weight:500;border-radius:6px;cursor:pointer;color:var(--ink3);transition:all 0.15s;border:none;background:transparent;font-family:inherit}
+.toggle-btn.active{background:var(--white);color:var(--teal);box-shadow:0 1px 3px rgba(0,0,0,0.1)}
+.tag{background:var(--teal-light);color:var(--teal);font-size:10px;padding:2px 7px;border-radius:20px;font-weight:500}
+.chart-bar-wrap{display:flex;flex-direction:column;gap:6px}
+.chart-bar-row{display:flex;align-items:center;gap:8px;font-size:12px}
+.chart-bar-label{width:80px;color:var(--ink3);text-align:right;flex-shrink:0}
+.chart-bar-track{flex:1;height:20px;background:#F3F4F6;border-radius:20px;overflow:hidden}
+.chart-bar-fill{height:100%;border-radius:20px;background:var(--teal);display:flex;align-items:center;justify-content:flex-end;padding-right:8px}
+.chart-bar-val{font-size:10px;color:var(--white);font-weight:600}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--teal-mid);border-radius:3px}
+
+/* ── LOGIN ── */
+#login-screen{position:fixed;inset:0;background:var(--warm);z-index:200;display:flex;align-items:center;justify-content:center}
+.login-box{background:var(--white);border-radius:var(--radius-lg);padding:40px;width:380px;box-shadow:0 8px 40px rgba(0,0,0,0.08);text-align:center}
+.login-logo{font-family:'Playfair Display',serif;font-size:22px;color:var(--teal);margin-bottom:4px}
+.login-tagline{font-size:12px;color:var(--ink3);margin-bottom:28px}
+.forgot{font-size:12px;color:var(--teal);cursor:pointer;text-align:right;margin-top:4px;margin-bottom:14px}
+.remember{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink3);margin:10px 0}
+
+/* ── THERAPIST CARDS ── */
+.therapist-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius-lg);padding:18px;cursor:pointer;transition:all 0.15s;box-shadow:var(--shadow);position:relative}
+.therapist-card:hover{border-color:var(--teal-mid);box-shadow:0 4px 16px rgba(26,122,122,0.1);transform:translateY(-1px)}
+.therapist-card.current-therapist{border-color:var(--teal);border-width:2px}
+.therapist-avatar{width:52px;height:52px;border-radius:50%;background:var(--teal-light);display:flex;align-items:center;justify-content:center;font-size:18px;color:var(--teal);font-weight:600;margin-bottom:10px}
+.therapist-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.current-badge{position:absolute;top:12px;right:12px;background:var(--teal);color:white;font-size:10px;padding:3px 8px;border-radius:20px;font-weight:600}
+
+/* ── SMALL CALENDAR ── */
+.mini-cal{width:100%}
+.mini-cal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.mini-cal-title{font-size:13px;font-weight:600;color:var(--ink)}
+.mini-cal-nav{width:24px;height:24px;border:1px solid var(--border);border-radius:6px;background:var(--white);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--ink3)}
+.mini-cal-nav:hover{border-color:var(--teal);color:var(--teal)}
+.mini-cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.mini-cal-day-hdr{text-align:center;font-size:9px;font-weight:600;color:var(--ink3);padding:3px;text-transform:uppercase}
+.mini-cal-day{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:6px;font-size:11px;cursor:pointer;border:1px solid transparent;transition:all 0.1s;position:relative}
+.mini-cal-day:hover{background:var(--teal-light);color:var(--teal)}
+.mini-cal-day.today{background:var(--teal);color:white;font-weight:600}
+.mini-cal-day.has-session{background:var(--teal-light);color:var(--teal);border-color:var(--teal-mid)}
+.mini-cal-day.blocked{background:#FEF2F2;color:#FECACA;cursor:default}
+.mini-cal-day.selected{background:var(--teal);color:white;border-color:var(--teal)}
+.mini-cal-day.empty{cursor:default}
+.mini-cal-day.past{color:var(--ink3);cursor:default}
+.session-dot{position:absolute;bottom:2px;left:50%;transform:translateX(-50%);width:4px;height:4px;border-radius:50%;background:var(--teal)}
+
+/* ── SLOTS ── */
+.slot{padding:8px 6px;text-align:center;border:1px solid var(--border);border-radius:8px;font-size:12px;cursor:pointer;transition:all 0.15s;color:var(--ink2)}
+.slot:hover{border-color:var(--teal);color:var(--teal);background:var(--teal-light)}
+.slot.taken{background:#F9FAFB;color:#D1D5DB;cursor:not-allowed;text-decoration:line-through}
+.slot.selected{background:var(--teal);color:white;border-color:var(--teal)}
+.slot.blocked-slot{background:#FEF3C7;color:var(--amber);cursor:not-allowed}
+.slots-grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:10px}
+.slots-grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+
+/* ── TIME SLOTS DROPDOWN ── */
+.slot-dropdown{background:var(--warm);border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-top:10px;animation:slideDown 0.2s ease}
+@keyframes slideDown{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── MODAL ── */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.35);z-index:100;align-items:center;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal{background:var(--white);border-radius:var(--radius-lg);padding:24px;width:480px;max-width:90vw;box-shadow:0 20px 60px rgba(0,0,0,0.15);max-height:90vh;overflow-y:auto}
+.modal-title{font-family:'Playfair Display',serif;font-size:18px;margin-bottom:4px}
+.modal-sub{font-size:12px;color:var(--ink3);margin-bottom:20px}
+.modal-footer{display:flex;gap:8px;justify-content:flex-end;margin-top:20px;padding-top:16px;border-top:1px solid var(--border)}
+
+/* ── SLIDE PANEL (reschedule) ── */
+.slide-panel{position:fixed;top:0;right:-420px;width:420px;height:100vh;background:var(--white);box-shadow:-4px 0 24px rgba(0,0,0,0.12);z-index:150;transition:right 0.3s ease;padding:28px;overflow-y:auto}
+.slide-panel.open{right:0}
+.slide-panel-title{font-family:'Playfair Display',serif;font-size:18px;margin-bottom:4px}
+.slide-panel-close{position:absolute;top:20px;right:20px;background:none;border:1px solid var(--border);border-radius:7px;padding:5px 10px;cursor:pointer;font-size:12px;color:var(--ink3)}
+
+/* ── GCAL STYLE MONTH GRID ── */
+.gcal-grid{display:grid;grid-template-columns:repeat(7,1fr);border-left:1px solid var(--border);border-top:1px solid var(--border)}
+.gcal-day-hdr{text-align:center;font-size:10px;font-weight:600;color:var(--ink3);padding:6px 4px;text-transform:uppercase;border-right:1px solid var(--border);border-bottom:1px solid var(--border);background:var(--warm)}
+.gcal-cell{border-right:1px solid var(--border);border-bottom:1px solid var(--border);padding:4px;min-height:72px;vertical-align:top;cursor:pointer;transition:background 0.1s}
+.gcal-cell:hover{background:var(--teal-light)}
+.gcal-cell.today-cell{background:#F0FDF4}
+.gcal-cell.empty-cell{background:var(--warm);cursor:default}
+.gcal-date{font-size:11px;font-weight:600;color:var(--ink3);margin-bottom:3px}
+.gcal-date.today-num{background:var(--teal);color:white;width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px}
+.gcal-event{background:var(--teal-light);border-left:3px solid var(--teal);border-radius:3px;padding:2px 5px;font-size:10px;color:var(--teal);margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.gcal-event:hover{background:var(--teal-mid)}
+.gcal-event.cancelled-ev{background:#FEF2F2;border-color:var(--red);color:var(--red)}
+
+/* ── TESTIMONIAL CAROUSEL ── */
+.testimonial-carousel{position:relative;background:var(--teal-light);border-radius:var(--radius);padding:18px 48px;min-height:90px;display:flex;align-items:center}
+.testimonial-text{font-size:13px;color:var(--teal-dark);font-style:italic;line-height:1.7;text-align:center;transition:opacity 0.3s}
+.testimonial-arrow{position:absolute;top:50%;transform:translateY(-50%);background:var(--white);border:1px solid var(--teal-mid);border-radius:50%;width:28px;height:28px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:13px;color:var(--teal)}
+.testimonial-arrow:hover{background:var(--teal);color:white}
+.testimonial-arrow.left{left:10px}
+.testimonial-arrow.right{right:10px}
+
+/* ── REGISTRATION ── */
+.step-indicator{display:flex;align-items:center;justify-content:center;gap:0;margin-bottom:28px}
+.step-dot-wrap{display:flex;flex-direction:column;align-items:center;gap:5px;flex:1}
+.step-num{width:30px;height:30px;border-radius:50%;background:var(--border);color:var(--ink3);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;position:relative;z-index:1;transition:all 0.2s}
+.step-num.active{background:var(--teal);color:white}
+.step-num.done{background:var(--teal);color:white}
+.step-line{flex:1;height:2px;background:var(--border);margin-top:-15px;transition:background 0.3s}
+.step-line.done{background:var(--teal)}
+.step-label{font-size:10px;color:var(--ink3);white-space:nowrap}
+.step-label.active{color:var(--teal);font-weight:500}
+
+/* ── FILTER BAR ── */
+.filter-bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px;padding:14px 16px;background:var(--white);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
+.filter-select{padding:7px 28px 7px 10px;border:1px solid var(--border);border-radius:7px;font-family:inherit;font-size:12px;background:var(--white);color:var(--ink);cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 12 12'%3E%3Cpath d='M2 4l4 4 4-4' stroke='%23888' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center}
+.filter-select:focus{outline:none;border-color:var(--teal)}
+.filter-label{font-size:11px;color:var(--ink3);display:flex;align-items:center;gap:6px;font-weight:500}
+
+/* ── STATUS TAGS ── */
+.status-tag{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:10px;font-weight:600;letter-spacing:0.04em;white-space:nowrap}
+.status-upcoming{background:#EFF6FF;color:#1E40AF;border:1px solid #BFDBFE}
+.status-inprogress{background:#ECFDF5;color:var(--green);border:1px solid #A7F3D0}
+.status-completed{background:#F3F4F6;color:#6B7280;border:1px solid #E5E7EB}
+.status-pulse{width:6px;height:6px;border-radius:50%;background:currentColor;animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+
+/* ── TOOLTIP ── */
+[data-tooltip]{position:relative}
+[data-tooltip]:hover::after{content:attr(data-tooltip);position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:var(--ink);color:white;font-size:11px;padding:5px 9px;border-radius:6px;white-space:nowrap;z-index:50;pointer-events:none}
+[data-tooltip]:hover::before{content:'';position:absolute;bottom:calc(100% + 1px);left:50%;transform:translateX(-50%);border:5px solid transparent;border-top-color:var(--ink);z-index:50}
+
+/* ── GCAL CONNECT ── */
+.gcal-status{display:flex;align-items:center;gap:8px;padding:10px 14px;background:#ECFDF5;border:1px solid #A7F3D0;border-radius:8px;font-size:12px;color:var(--green)}
+.gcal-dot{width:8px;height:8px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
+</style>
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">Kaizen Wellbeing</div>
+    <div class="login-tagline">Organizational Therapy Management System</div>
+    <div class="form-row" style="text-align:left">
+      <label class="form-label">Email Address</label>
+      <input class="form-input" type="email" placeholder="you@company.com" value="sarah@techcorp.com"/>
+    </div>
+    <div class="form-row" style="text-align:left">
+      <label class="form-label">Password</label>
+      <input class="form-input" type="password" placeholder="••••••••" value="••••••••"/>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+      <label class="remember"><input type="checkbox" checked/> Remember me</label>
+      <span class="forgot">Forgot password?</span>
+    </div>
+    <button class="btn btn-primary" style="width:100%;padding:10px" onclick="doLogin()">Sign In</button>
+    <div style="text-align:center;margin:14px 0;font-size:11px;color:var(--ink3)">— or —</div>
+    <button class="btn" style="width:100%;padding:9px;font-size:12px" onclick="goToRegPage()">Create a new account</button>
+    <div style="margin-top:16px;font-size:11px;color:var(--ink3)">All sessions are strictly confidential. <a href="#" style="color:var(--teal)">Privacy Policy</a></div>
+  </div>
+</div>
+
+<!-- MAIN SHELL -->
+<div class="shell">
+  <div class="sidebar">
+    <div class="brand">
+      <div class="brand-logo">Kaizen Wellbeing</div>
+      <div class="brand-sub">Org Therapy System</div>
+    </div>
+    <div class="role-switcher">
+      <label>Viewing as</label>
+      <select class="role-select" id="role-select" onchange="switchRole(this.value)">
+        <option value="employee">Employee</option>
+        <option value="hr">HR</option>
+        <option value="therapist">Therapist</option>
+        <option value="superadmin">Super Admin</option>
+      </select>
+    </div>
+    <nav class="nav" id="sidebar-nav"></nav>
+    <div class="sidebar-footer">
+      <div class="user-chip">
+        <div class="avatar" id="sidebar-avatar">SE</div>
+        <div>
+          <div class="user-name" id="sidebar-username">Sarah E.</div>
+          <div class="user-role" id="sidebar-userrole">Employee · TechCorp</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="main">
+    <div id="alert-container"></div>
+    <div class="topbar">
+      <div style="display:flex;align-items:center;gap:4px">
+        <button class="back-btn" id="back-btn" onclick="goBack()">← Back</button>
+        <div class="page-title" id="topbar-title">Dashboard</div>
+      </div>
+      <div class="topbar-right" id="topbar-actions"></div>
+    </div>
+    <div id="content-area"></div>
+  </div>
+</div>
+
+<!-- RESCHEDULE SLIDE PANEL -->
+<div class="slide-panel" id="reschedule-panel">
+  <button class="slide-panel-close" onclick="closeSlidePanel()">✕ Close</button>
+  <div class="slide-panel-title">Reschedule Session</div>
+  <div style="font-size:12px;color:var(--ink3);margin-bottom:20px" id="reschedule-panel-sub">Select a new date and time</div>
+  <div style="font-size:11px;font-weight:600;color:var(--ink3);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px">Your schedule — next 30 days</div>
+  <div id="reschedule-mini-cal"></div>
+  <div id="reschedule-slots" style="display:none">
+    <div style="font-size:11px;font-weight:600;color:var(--ink3);text-transform:uppercase;letter-spacing:0.06em;margin:14px 0 8px">Available times</div>
+    <div class="slots-grid-3">
+      <div class="slot" onclick="selectRescheduleSlot(this)">9:30 AM</div>
+      <div class="slot" onclick="selectRescheduleSlot(this)">10:00 AM</div>
+      <div class="slot taken">10:30 AM</div>
+      <div class="slot" onclick="selectRescheduleSlot(this)">11:00 AM</div>
+      <div class="slot taken">2:00 PM</div>
+      <div class="slot" onclick="selectRescheduleSlot(this)">3:00 PM</div>
+    </div>
+    <div style="margin-top:16px;display:flex;gap:8px">
+      <button class="btn btn-primary" style="flex:1" onclick="confirmReschedule()">Confirm Reschedule</button>
+    </div>
+  </div>
+</div>
+
+<!-- CANCEL MODAL -->
+<div class="modal-overlay" id="cancel-modal">
+  <div class="modal">
+    <div class="modal-title">Cancel Session</div>
+    <div class="modal-sub" id="cancel-modal-sub">Are you sure you want to cancel?</div>
+    <div id="cancel-reason-wrap" style="display:none">
+      <div class="form-row">
+        <label class="form-label">Reason for cancellation <span style="color:var(--red)">*</span></label>
+        <select class="form-input form-select" id="cancel-reason-select">
+          <option>— Select a reason —</option>
+          <option>Personal emergency</option>
+          <option>Illness</option>
+          <option>Schedule conflict</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label class="form-label">Additional notes (optional)</label>
+        <textarea class="form-input" rows="2" placeholder="Any details for the employee..."></textarea>
+      </div>
+    </div>
+    <div class="notice warn" id="cancel-notice">The session slot will be released. You can rebook through Find Your Therapist whenever you're ready.</div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('cancel-modal')">Keep Session</button>
+      <button class="btn btn-danger" onclick="confirmCancel()">Yes, Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- BOOK SESSION CONFIRM MODAL -->
+<div class="modal-overlay" id="book-confirm-modal">
+  <div class="modal">
+    <div class="modal-title">Confirm Your Session</div>
+    <div class="modal-sub" id="book-confirm-sub">Review the details below</div>
+    <div style="background:var(--warm);border-radius:var(--radius);padding:14px;margin-bottom:16px" id="book-confirm-details"></div>
+    <div class="notice">
+      <strong>Session Terms:</strong> Sessions are 60 mins. Late arrival — you receive remaining time only. Rescheduling must be done more than 4 hours before session. Therapist may leave after 15 mins if you haven't joined. Accepting confirms you agree to these terms.
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('book-confirm-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="confirmBooking()">Confirm & Get Link</button>
+    </div>
+  </div>
+</div>
+
+<!-- THERAPIST BOOK SESSION MODAL (from My Clients) -->
+<div class="modal-overlay" id="th-book-modal">
+  <div class="modal" style="width:520px;max-width:95vw">
+    <div class="modal-title">Book Session for <span id="th-book-client-name">Sarah Ahmed</span></div>
+    <div class="modal-sub">Select a date and time from your synced schedule</div>
+    <div id="th-book-mini-cal-wrap"></div>
+    <div id="th-book-slots" style="display:none;margin-top:12px">
+      <div style="font-size:11px;font-weight:600;color:var(--ink3);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px">Select time (60 min block)</div>
+      <div class="slots-grid-4">
+        <div class="slot taken">9:00 AM</div>
+        <div class="slot" onclick="selectThBookSlot(this)">10:00 AM</div>
+        <div class="slot" onclick="selectThBookSlot(this)">11:00 AM</div>
+        <div class="slot taken">2:00 PM</div>
+        <div class="slot" onclick="selectThBookSlot(this)">3:00 PM</div>
+        <div class="slot" onclick="selectThBookSlot(this)">4:00 PM</div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('th-book-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="confirmThBook()">Confirm & Send Link</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── STATE ──
+let currentRole='employee';
+let currentPage='';
+let pageHistory=[];
+let selectedBookDate='';
+let selectedBookSlot='';
+let selectedBookTherapist='Dr. Priya Nair';
+let testimonialIndex=0;
+let testimonialTimer=null;
+
+const testimonials=[
+  '"She helped me work through my anxiety in a way I never thought possible. Life-changing." — Anonymous',
+  '"Dr. Priya makes you feel heard and understood from the very first session." — Anonymous',
+  '"I was sceptical about online therapy, but her approach completely changed my perspective." — Anonymous',
+  '"After 3 months, I genuinely feel equipped to handle stress in a healthy way." — Anonymous',
+];
+
+const roles={
+  employee:{name:'Sarah E.',role:'Employee · TechCorp',avatar:'SE',color:'#1A7A7A'},
+  hr:{name:'James HR',role:'HR · TechCorp',avatar:'JH',color:'#185FA5'},
+  therapist:{name:'Dr. Priya N.',role:'Therapist · Kaizen',avatar:'PN',color:'#3B6D11'},
+  superadmin:{name:'Admin KW',role:'Super Admin · Kaizen',avatar:'AK',color:'#854F0B'},
+};
+
+const navConfig={
+  employee:[
+    {id:'emp-dash',label:'Dashboard',icon:'⊞'},
+    {id:'emp-fyt',label:'Find Your Therapist',icon:'◎'},
+    {id:'emp-history',label:'Session History',icon:'◷'},
+    {id:'emp-resources',label:'Resources',icon:'◈'},
+    {id:'emp-profile',label:'My Profile',icon:'◯'},
+    {id:'emp-register',label:'Registration Flow',icon:'✦'},
+  ],
+  hr:[
+    {id:'hr-dash',label:'Dashboard',icon:'⊞'},
+    {id:'hr-employees',label:'Employee Overview',icon:'◎'},
+    {id:'hr-package',label:'Package & Hours',icon:'◈'},
+    {id:'hr-reports',label:'Reports',icon:'◷'},
+  ],
+  therapist:[
+    {id:'th-dash',label:'Dashboard',icon:'⊞'},
+    {id:'th-schedule',label:'My Schedule',icon:'◷'},
+    {id:'th-clients',label:'My Clients',icon:'◎'},
+    {id:'th-earnings',label:'Earnings',icon:'◈'},
+    {id:'th-profile',label:'My Profile',icon:'◯'},
+  ],
+  superadmin:[
+    {id:'sa-dash',label:'Dashboard',icon:'⊞'},
+    {id:'sa-orgs',label:'Organisations',icon:'◎'},
+    {id:'sa-therapists',label:'Therapists',icon:'◈'},
+    {id:'sa-content',label:'Content & Alerts',icon:'◷'},
+    {id:'sa-logs',label:'Audit Logs',icon:'◯'},
+  ],
+};
+
+const alerts={
+  employee:{text:'Reminder: World Mental Health Day — Free resources added to your Resources tab.',type:''},
+  hr:{text:'Warning: TechCorp package is at 72% utilisation. 140 hours remaining.',type:'warning'},
+  therapist:{text:'You have 3 sessions today. Next session starts at 10:00 AM.',type:''},
+  superadmin:{text:'Orbit Solutions contract expires in 28 days. Consider renewal outreach.',type:'warning'},
+};
+
+const dashPages=['emp-dash','hr-dash','th-dash','sa-dash'];
+
+function getGreeting(){
+  const h=new Date().getHours();
+  if(h<12)return'Good morning';
+  if(h<17)return'Good afternoon';
+  return'Good evening';
+}
+
+// ── LOGIN ──
+function doLogin(){
+  document.getElementById('login-screen').style.display='none';
+  renderAll();
+}
+function goToRegPage(){
+  document.getElementById('login-screen').style.display='none';
+  currentRole='employee';
+  document.getElementById('role-select').value='employee';
+  renderAll();
+  showPage('emp-register');
+}
+
+// ── ROLE SWITCH ──
+function switchRole(role){
+  currentRole=role;
+  pageHistory=[];
+  renderAll();
+}
+function renderAll(){
+  const r=roles[currentRole];
+  document.getElementById('sidebar-avatar').textContent=r.avatar;
+  document.getElementById('sidebar-avatar').style.background=r.color+'22';
+  document.getElementById('sidebar-avatar').style.color=r.color;
+  document.getElementById('sidebar-username').textContent=r.name;
+  document.getElementById('sidebar-userrole').textContent=r.role;
+  renderNav();
+  renderAlert();
+  const first=navConfig[currentRole][0].id;
+  pageHistory=[];
+  showPage(first);
+}
+function renderNav(){
+  const nav=document.getElementById('sidebar-nav');
+  nav.innerHTML='';
+  navConfig[currentRole].forEach(item=>{
+    const div=document.createElement('div');
+    div.className='nav-item';
+    div.id='nav-'+item.id;
+    div.innerHTML=`<span class="nav-icon">${item.icon}</span>${item.label}`;
+    div.onclick=()=>{pageHistory=[];showPage(item.id);};
+    nav.appendChild(div);
+  });
+}
+function renderAlert(){
+  const a=alerts[currentRole];
+  document.getElementById('alert-container').innerHTML=`<div class="alert-bar ${a.type}"><div class="dot"></div>${a.text}</div>`;
+}
+
+// ── NAVIGATION ──
+function showPage(id,pushHistory=false){
+  if(pushHistory&&currentPage&&currentPage!==id) pageHistory.push(currentPage);
+  currentPage=id;
+  document.querySelectorAll('.nav-item').forEach(el=>el.classList.remove('active'));
+  const navEl=document.getElementById('nav-'+id);
+  if(navEl) navEl.classList.add('active');
+
+  const isDash=dashPages.includes(id);
+  const backBtn=document.getElementById('back-btn');
+  if(isDash||pageHistory.length===0){backBtn.classList.remove('visible');}
+  else{backBtn.classList.add('visible');}
+
+  const labels={
+    'emp-dash':'Dashboard','emp-fyt':'Find Your Therapist','emp-therapist-profile':'Therapist Profile',
+    'emp-history':'Session History','emp-resources':'Resources','emp-profile':'My Profile','emp-register':'New Employee Registration',
+    'hr-dash':'Dashboard','hr-employees':'Employee Overview','hr-package':'Package & Hours','hr-reports':'Reports',
+    'th-dash':'Dashboard','th-schedule':'My Schedule','th-clients':'My Clients','th-earnings':'Earnings','th-profile':'My Profile',
+    'sa-dash':'Dashboard','sa-orgs':'Organisations','sa-therapists':'Therapists','sa-content':'Content & Alerts','sa-logs':'Audit Logs',
+  };
+  document.getElementById('topbar-title').textContent=labels[id]||id;
+  document.getElementById('topbar-actions').innerHTML='';
+
+  if(testimonialTimer){clearInterval(testimonialTimer);testimonialTimer=null;}
+
+  const pages={
+    'emp-dash':empDash,'emp-fyt':empFYT,'emp-therapist-profile':empTherapistProfile,
+    'emp-history':empHistory,'emp-resources':empResources,'emp-profile':empProfile,'emp-register':empRegister,
+    'hr-dash':hrDash,'hr-employees':hrEmployees,'hr-package':hrPackage,'hr-reports':hrReports,
+    'th-dash':thDash,'th-schedule':thSchedule,'th-clients':thClients,'th-earnings':thEarnings,'th-profile':thProfile,
+    'sa-dash':saDash,'sa-orgs':saOrgs,'sa-therapists':saTherapists,'sa-content':saContent,'sa-logs':saLogs,
+  };
+
+  const content=document.getElementById('content-area');
+  content.innerHTML='';
+  if(pages[id]){content.innerHTML=pages[id]();}
+  content.scrollTop=0;
+  document.querySelector('.main').scrollTop=0;
+
+  if(id==='emp-therapist-profile') startTestimonialTimer();
+}
+
+function goBack(){
+  if(pageHistory.length>0){
+    const prev=pageHistory.pop();
+    showPage(prev);
+  }
+}
+
+// ════════════════════════════════════════════════════════════
+// EMPLOYEE PAGES
+// ════════════════════════════════════════════════════════════
+function empDash(){return`<div class="page active">
+<div class="section-heading">${getGreeting()}, Sarah 👋</div>
+<div class="section-sub">Your mental health journey, at a glance.</div>
+<div class="grid-2" style="margin-bottom:16px">
+  <div class="card">
+    <div class="card-title">Upcoming Session</div>
+    <div class="session-item" style="margin:0">
+      <div class="session-time"><div class="time">10:00</div><div class="date">Tue, Apr 29</div></div>
+      <div class="session-divider"></div>
+      <div class="session-info"><div class="session-name">Dr. Priya Nair</div><div class="session-meta">60 min · Google Meet</div></div>
+      <div class="session-actions">
+        <button class="btn btn-sm btn-success" onclick="alert('Opening Google Meet...')">Join</button>
+        <button class="btn btn-sm btn-warn" onclick="alert('Therapist notified you may be late.')">Notify Late</button>
+        <button class="btn btn-sm" onclick="openReschedule('employee','Dr. Priya Nair')" data-tooltip="Rescheduling available more than 4 hrs before session">↻ Reschedule</button>
+        <button class="btn btn-sm btn-danger" onclick="openCancelEmployee()">Cancel</button>
+      </div>
+    </div>
+    <div style="margin-top:10px;padding:9px 12px;background:var(--teal-light);border-radius:8px;font-size:12px;color:var(--teal)">
+      Google Meet link sent to your calendar, email and WhatsApp.
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">This Month</div>
+    <div class="grid-2" style="gap:10px">
+      <div class="metric"><div class="metric-label">Completed</div><div class="metric-value teal">3</div></div>
+      <div class="metric"><div class="metric-label">Upcoming</div><div class="metric-value">1</div></div>
+      <div class="metric"><div class="metric-label">Hours Used</div><div class="metric-value">3h</div></div>
+      <div class="metric"><div class="metric-label">No-Shows</div><div class="metric-value amber">1</div></div>
+    </div>
+  </div>
+</div>
+<div class="card" style="margin-bottom:16px">
+  <div class="card-title">Next Locked Session</div>
+  <div class="notice" style="margin:0">Dr. Priya Nair has scheduled your next session for <strong>Tue, May 6 · 10:00 AM</strong>. <a href="#" style="color:var(--teal)" onclick="openReschedule('employee','Dr. Priya Nair');return false;">Reschedule</a> if needed.</div>
+</div>
+<div class="card">
+  <div class="card-title">Quick Actions</div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap">
+    <button class="btn btn-primary" onclick="showPage('emp-fyt',true)">Find Your Therapist</button>
+    <button class="btn" onclick="showPage('emp-history',true)">Session History</button>
+    <button class="btn" onclick="showPage('emp-resources',true)">Resources</button>
+  </div>
+</div>
+</div>`;}
+
+// ── FIND YOUR THERAPIST ──
+function empFYT(){return`<div class="page active">
+<div class="section-heading">Find Your Therapist</div>
+<div class="section-sub">Browse therapists and book your session.</div>
+<div class="notice" style="margin-bottom:16px">Based on your intake questionnaire, we've highlighted the best matches for you. You can still choose any therapist. <strong>Everything is confidential — your employer cannot see who you are seeing.</strong></div>
+<div class="filter-bar">
+  <span class="filter-label">🔍 Filter by</span>
+  <select class="filter-select" onchange="filterFYT()">
+    <option value="">All Specialisations</option>
+    <option>Anxiety & Stress</option>
+    <option>Relationships</option>
+    <option>Trauma & PTSD</option>
+    <option>Burnout</option>
+    <option>Grief & Loss</option>
+    <option>Depression</option>
+  </select>
+  <select class="filter-select" onchange="filterFYT()">
+    <option value="">All Languages</option>
+    <option>English</option>
+    <option>Hindi / Urdu</option>
+    <option>Arabic</option>
+  </select>
+  <select class="filter-select" onchange="filterFYT()">
+    <option value="">Any Gender</option>
+    <option>Female Therapist</option>
+    <option>Male Therapist</option>
+  </select>
+</div>
+<div class="grid-3" id="fyt-cards">
+  ${fytCard('PN','Dr. Priya Nair','Clinical Psychologist',['Anxiety','Relationships','Self-esteem'],['English','Hindi'],'Female',true,true)}
+  ${fytCard('AM','Dr. Arjun Mehta','Counselling Psychologist',['Trauma','Burnout','Depression'],['English'],'Male',false,false)}
+  ${fytCard('SK','Dr. Sara Khan','Psychotherapist',['Grief','Relationships','Stress'],['English','Arabic'],'Female',false,false)}
+</div>
+<div class="card" style="margin-top:16px">
+  <div class="card-title">Preferred slot unavailable?</div>
+  <div style="font-size:13px;color:var(--ink2);margin-bottom:12px">Join the waitlist for your preferred therapist and we'll notify you when a slot opens up.</div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap">
+    <select class="form-input form-select" style="max-width:220px"><option>Dr. Priya Nair</option><option>Dr. Arjun Mehta</option><option>Dr. Sara Khan</option></select>
+    <button class="btn btn-primary" onclick="alert('You\'ve joined the waitlist for Dr. Priya Nair. We\'ll notify you when a slot opens.')">Join Waitlist</button>
+  </div>
+</div>
+</div>`;}
+
+function fytCard(initials,name,title,tags,langs,gender,recommended,isCurrent){
+  return`<div class="therapist-card${isCurrent?' current-therapist':''}" onclick="openTherapistProfile('${name}')">
+    ${isCurrent?`<div class="current-badge">Current Therapist</div>`:''}
+    ${recommended&&!isCurrent?`<span class="badge badge-teal" style="margin-bottom:8px;display:inline-flex">Recommended</span><br/>`:''}
+    <div class="therapist-avatar">${initials}</div>
+    <div style="font-size:14px;font-weight:600;color:var(--ink)">${name}</div>
+    <div style="font-size:11px;color:var(--ink3);margin-bottom:8px">${title}</div>
+    <div class="therapist-tags">${tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+    <div style="margin-top:8px" class="therapist-tags">${langs.map(l=>`<span class="tag" style="background:#EFF6FF;color:#1E40AF">${l}</span>`).join('')}
+      <span class="tag" style="background:#F5F3FF;color:#6D28D9">${gender}</span></div>
+    <div style="margin-top:12px;font-size:12px;color:var(--ink3);font-style:italic;border-top:1px solid var(--border);padding-top:10px">"She helped me work through my anxiety in a way I never thought possible." — Anonymous</div>
+    <button class="btn btn-primary" style="width:100%;margin-top:12px;font-size:12px" onclick="event.stopPropagation();openTherapistProfile('${name}')">View Profile & Book</button>
+  </div>`;}
+
+function filterFYT(){/* in a real build this filters cards */}
+
+function openTherapistProfile(name){
+  selectedBookTherapist=name;
+  showPage('emp-therapist-profile',true);
+}
+
+// ── THERAPIST PROFILE PAGE ──
+function empTherapistProfile(){
+  const isCurrent=selectedBookTherapist==='Dr. Priya Nair';
+  return`<div class="page active">
+<div class="section-heading">${selectedBookTherapist}</div>
+<div class="section-sub">Clinical Psychologist · Kaizen Wellbeing</div>
+<div style="display:grid;grid-template-columns:1fr 1.2fr;gap:20px;align-items:start">
+
+  <!-- LEFT: Bio + Testimonials -->
+  <div>
+    <div class="card" style="margin-bottom:16px">
+      <div style="display:flex;align-items:center;gap:14px;margin-bottom:16px">
+        <div class="therapist-avatar" style="width:64px;height:64px;font-size:22px;margin:0">PN</div>
+        <div>
+          <div style="font-size:16px;font-weight:600">${selectedBookTherapist}</div>
+          <div style="font-size:12px;color:var(--ink3)">Clinical Psychologist</div>
+          ${isCurrent?`<span class="badge badge-teal" style="margin-top:4px">Your Current Therapist</span>`:''}
+        </div>
+      </div>
+      <div style="font-size:13px;color:var(--ink2);line-height:1.8;margin-bottom:14px">
+        Dr. Priya Nair is a Clinical Psychologist with over 8 years of experience helping individuals navigate anxiety, relationship challenges, and self-esteem issues. She takes a warm, collaborative approach — drawing from Cognitive Behavioural Therapy (CBT), mindfulness, and person-centred techniques to help clients build lasting tools for wellbeing.<br/><br/>
+        Originally from Bangalore and now based in Dubai, Dr. Priya brings a deep understanding of the South Asian experience within a corporate and cross-cultural context. She is fluent in English and Hindi, and welcomes clients from all backgrounds.
+      </div>
+      <div class="therapist-tags" style="margin-bottom:10px">
+        <span class="tag">Anxiety</span><span class="tag">Relationships</span><span class="tag">Self-esteem</span><span class="tag">Depression</span><span class="tag">Stress</span>
+      </div>
+      <div class="therapist-tags">
+        <span class="tag" style="background:#EFF6FF;color:#1E40AF">English</span>
+        <span class="tag" style="background:#EFF6FF;color:#1E40AF">Hindi</span>
+        <span class="tag" style="background:#F5F3FF;color:#6D28D9">Female</span>
+      </div>
+      <div class="divider"></div>
+      <div style="font-size:12px;color:var(--ink2);line-height:1.8">
+        <strong>Qualifications</strong><br/>
+        M.Phil Clinical Psychology — NIMHANS Bangalore<br/>
+        B.A. Psychology — Delhi University<br/>
+        Certified CBT Practitioner — Beck Institute
+      </div>
+    </div>
+
+    <!-- Testimonials -->
+    <div class="card">
+      <div class="card-title">What clients say</div>
+      <div class="testimonial-carousel">
+        <button class="testimonial-arrow left" onclick="prevTestimonial()">‹</button>
+        <div class="testimonial-text" id="testimonial-text">${testimonials[0]}</div>
+        <button class="testimonial-arrow right" onclick="nextTestimonial()">›</button>
+      </div>
+      <div style="display:flex;justify-content:center;gap:5px;margin-top:10px" id="testimonial-dots">
+        ${testimonials.map((_,i)=>`<div style="width:6px;height:6px;border-radius:50%;background:${i===0?'var(--teal)':'var(--border)'};cursor:pointer;transition:background 0.2s" onclick="goToTestimonial(${i})"></div>`).join('')}
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT: Calendar + Booking -->
+  <div>
+    <div class="card">
+      <div class="card-title">Availability — Book a Session</div>
+      <div style="font-size:12px;color:var(--ink3);margin-bottom:12px">Select a date to view available times. Showing next 30 days.</div>
+      <div id="fyt-cal">${renderFYTCal()}</div>
+      <div id="fyt-slot-dropdown" style="display:none" class="slot-dropdown">
+        <div style="font-size:12px;font-weight:600;color:var(--ink);margin-bottom:10px" id="fyt-slot-date-label">Tuesday, 6 May</div>
+        <div style="font-size:11px;color:var(--ink3);margin-bottom:8px">Available slots (60 min sessions)</div>
+        <div class="slots-grid-4" id="fyt-slot-grid"></div>
+      </div>
+      ${isCurrent?'':`<div class="notice" style="margin-top:14px;margin-bottom:0">Selecting this therapist will notify Kaizen internally. Your choice is completely yours.</div>`}
+    </div>
+  </div>
+
+</div>
+</div>`;}
+
+function renderFYTCal(){
+  const days=['Mo','Tu','We','Th','Fr','Sa','Su'];
+  const today=new Date();
+  const year=today.getFullYear();
+  const month=today.getMonth();
+  const monthNames=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const firstDay=new Date(year,month,1).getDay();
+  const offset=firstDay===0?6:firstDay-1;
+  const daysInMonth=new Date(year,month+1,0).getDate();
+  const available=[3,6,8,10,13,15,17,20,22,24,27,29];
+  let html=`<div class="mini-cal">
+    <div class="mini-cal-header">
+      <div class="mini-cal-nav">‹</div>
+      <div class="mini-cal-title">${monthNames[month]} ${year}</div>
+      <div class="mini-cal-nav">›</div>
+    </div>
+    <div class="mini-cal-grid">
+    ${days.map(d=>`<div class="mini-cal-day-hdr">${d}</div>`).join('')}`;
+  for(let i=0;i<offset;i++) html+=`<div class="mini-cal-day empty"></div>`;
+  for(let d=1;d<=daysInMonth;d++){
+    const isToday=d===today.getDate();
+    const isPast=d<today.getDate();
+    const isAvail=available.includes(d)&&!isPast;
+    let cls=isToday?'today':isPast?'past':isAvail?'has-session':'';
+    const onclick=isAvail&&!isPast?`onclick="selectFYTDate(${d},'${monthNames[month]} ${year}')"`:isPast?'':'onclick="selectFYTDate('+d+`,\'${monthNames[month]} ${year}\'`+')"';
+    html+=`<div class="mini-cal-day ${cls}" ${onclick}>${d}</div>`;
+  }
+  html+=`</div></div>`;
+  return html;
+}
+
+function selectFYTDate(day,monthYear){
+  document.querySelectorAll('.mini-cal-day').forEach(d=>d.classList.remove('selected'));
+  event.target.classList.add('selected');
+  selectedBookDate=`${day} ${monthYear}`;
+  const slots=['9:00 AM','9:30 AM','10:00 AM','10:30 AM','11:00 AM','2:00 PM','2:30 PM','3:00 PM','3:30 PM','4:00 PM'];
+  const taken=[0,2,5];
+  let grid=slots.map((s,i)=>`<div class="slot${taken.includes(i)?' taken':''}" ${!taken.includes(i)?`onclick="selectFYTSlot(this,'${s}')"`:''}>${s}</div>`).join('');
+  document.getElementById('fyt-slot-grid').innerHTML=grid;
+  document.getElementById('fyt-slot-date-label').textContent=`${getWeekday(day)}, ${day} ${monthYear.split(' ')[0]}`;
+  document.getElementById('fyt-slot-dropdown').style.display='block';
+}
+
+function getWeekday(d){const days=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];return days[new Date(new Date().getFullYear(),new Date().getMonth(),d).getDay()];}
+
+function selectFYTSlot(el,slot){
+  document.querySelectorAll('#fyt-slot-grid .slot').forEach(s=>s.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedBookSlot=slot;
+  openBookConfirm();
+}
+
+function openBookConfirm(){
+  document.getElementById('book-confirm-sub').textContent=`${selectedBookTherapist} · ${selectedBookDate} at ${selectedBookSlot}`;
+  document.getElementById('book-confirm-details').innerHTML=`
+    <div style="display:flex;flex-direction:column;gap:8px;font-size:13px">
+      <div style="display:flex;justify-content:space-between"><span style="color:var(--ink3)">Therapist</span><strong>${selectedBookTherapist}</strong></div>
+      <div style="display:flex;justify-content:space-between"><span style="color:var(--ink3)">Date</span><strong>${selectedBookDate}</strong></div>
+      <div style="display:flex;justify-content:space-between"><span style="color:var(--ink3)">Time</span><strong>${selectedBookSlot}</strong></div>
+      <div style="display:flex;justify-content:space-between"><span style="color:var(--ink3)">Duration</span><strong>60 minutes</strong></div>
+      <div style="display:flex;justify-content:space-between"><span style="color:var(--ink3)">Format</span><strong>Google Meet</strong></div>
+    </div>`;
+  document.getElementById('book-confirm-modal').classList.add('open');
+}
+
+function confirmBooking(){
+  closeModal('book-confirm-modal');
+  alert(`Session confirmed! 🎉\n\nTherapist: ${selectedBookTherapist}\nDate: ${selectedBookDate}\nTime: ${selectedBookSlot}\n\nGoogle Meet link sent to your calendar, email and WhatsApp.`);
+  showPage('emp-dash');
+}
+
+// ── TESTIMONIAL CAROUSEL ──
+function startTestimonialTimer(){
+  testimonialIndex=0;
+  testimonialTimer=setInterval(()=>{nextTestimonial();},5000);
+}
+function updateTestimonial(){
+  const el=document.getElementById('testimonial-text');
+  const dots=document.querySelectorAll('#testimonial-dots div');
+  if(!el)return;
+  el.style.opacity=0;
+  setTimeout(()=>{el.textContent=testimonials[testimonialIndex];el.style.opacity=1;},200);
+  dots.forEach((d,i)=>d.style.background=i===testimonialIndex?'var(--teal)':'var(--border)');
+}
+function nextTestimonial(){testimonialIndex=(testimonialIndex+1)%testimonials.length;updateTestimonial();}
+function prevTestimonial(){testimonialIndex=(testimonialIndex-1+testimonials.length)%testimonials.length;updateTestimonial();}
+function goToTestimonial(i){testimonialIndex=i;updateTestimonial();}
+
+// ── SESSION HISTORY ──
+function empHistory(){return`<div class="page active">
+<div class="section-heading">Session History</div>
+<div class="section-sub">All your completed sessions.</div>
+<div class="card">
+<table class="data-table">
+<thead><tr><th>Date</th><th>Time</th><th>Therapist</th><th>Status</th></tr></thead>
+<tbody>
+  <tr><td>Tue, Apr 22</td><td>10:00 AM</td><td>Dr. Priya Nair</td><td><span class="badge badge-green">Completed</span></td></tr>
+  <tr><td>Tue, Apr 15</td><td>10:00 AM</td><td>Dr. Priya Nair</td><td><span class="badge badge-green">Completed</span></td></tr>
+  <tr><td>Tue, Apr 8</td><td>10:00 AM</td><td>Dr. Priya Nair</td><td><span class="badge badge-green">Completed</span></td></tr>
+  <tr><td>Tue, Apr 1</td><td>10:30 AM</td><td>Dr. Priya Nair</td><td><span class="badge badge-red">No-Show</span></td></tr>
+  <tr><td>Tue, Mar 25</td><td>10:00 AM</td><td>Dr. Priya Nair</td><td><span class="badge badge-green">Completed</span></td></tr>
+  <tr><td>Tue, Mar 18</td><td>2:00 PM</td><td>Dr. Arjun Mehta</td><td><span class="badge badge-amber">Rescheduled</span></td></tr>
+</tbody>
+</table>
+</div>
+</div>`;}
+
+function empResources(){return`<div class="page active">
+<div class="section-heading">Resources</div>
+<div class="section-sub">Articles, guides, and tools to support your wellbeing.</div>
+<div style="background:var(--teal-light);border-radius:var(--radius);padding:10px 14px;margin-bottom:18px;font-size:12px;color:var(--teal)">🔒 Everything you share in therapy is <strong>strictly confidential</strong>. Your employer cannot see your name, sessions, or any identifying information. <a href="#" style="color:var(--teal)">Privacy Policy</a></div>
+<div class="grid-2">
+  ${rCard('Understanding Anxiety','A beginner\'s guide to recognising anxiety symptoms and coping strategies.','5 min read')}
+  ${rCard('Burnout vs. Stress','Learn the difference between burnout and stress, and how to address both.','7 min read')}
+  ${rCard('The Power of Consistency in Therapy','Why showing up regularly makes the biggest difference in your progress.','4 min read')}
+  ${rCard('Setting Boundaries at Work','Practical tips for maintaining healthy boundaries in a professional setting.','6 min read')}
+  ${rCard('Mindfulness for Beginners','A simple 5-step guide to start a mindfulness practice today.','8 min read')}
+  ${rCard('When to Seek Urgent Help','Recognising signs that you may need immediate professional support.','3 min read')}
+</div>
+</div>`;}
+
+function rCard(t,d,r){return`<div class="card" style="cursor:pointer" onclick="alert('Opening: ${t}')">
+  <div style="font-size:10px;color:var(--teal);font-weight:600;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:5px">Article · ${r}</div>
+  <div style="font-family:'Playfair Display',serif;font-size:15px;margin-bottom:5px">${t}</div>
+  <div style="font-size:12px;color:var(--ink3);line-height:1.6">${d}</div>
+</div>`;}
+
+function empProfile(){return`<div class="page active">
+<div class="section-heading">My Profile</div>
+<div class="section-sub">Manage your personal details and preferences.</div>
+<div class="grid-2">
+  <div class="card">
+    <div class="card-title">Personal Details</div>
+    <div class="form-row"><label class="form-label">Full Name</label><input class="form-input" value="Sarah Ahmed"/></div>
+    <div class="form-row"><label class="form-label">Company Email</label><input class="form-input" value="sarah@techcorp.com"/></div>
+    <div class="form-row"><label class="form-label">WhatsApp Number</label><input class="form-input" value="+971 50 123 4567"/></div>
+    <div class="form-row"><label class="form-label">Notifications</label>
+      <select class="form-input form-select"><option>Email + WhatsApp</option><option>Email only</option></select></div>
+    <button class="btn btn-primary" onclick="alert('Profile updated!')">Save Changes</button>
+  </div>
+  <div>
+    <div class="card" style="margin-bottom:14px">
+      <div class="card-title">My Therapist</div>
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+        <div class="therapist-avatar" style="width:40px;height:40px;font-size:15px;margin:0">PN</div>
+        <div><div style="font-size:13px;font-weight:600">Dr. Priya Nair</div><div style="font-size:11px;color:var(--ink3)">Anxiety · Relationships</div></div>
+      </div>
+      <button class="btn btn-sm" onclick="showPage('emp-fyt',true)">Change Therapist → Find Your Therapist</button>
+    </div>
+    <div class="card">
+      <div class="card-title">Consent Form</div>
+      <div style="font-size:12px;color:var(--ink3);margin-bottom:12px">Signed: 1 March 2025</div>
+      <button class="btn btn-sm" onclick="alert('Opening consent form...')">View Consent Form</button>
+    </div>
+  </div>
+</div>
+</div>`;}
+
+// ════════════════════════════════════════════════════════════
+// THERAPIST PAGES
+// ════════════════════════════════════════════════════════════
+function thDash(){
+  return`<div class="page active">
+<div class="section-heading">${getGreeting()}, Dr. Priya 👋</div>
+<div class="section-sub">Here's your day at a glance.</div>
+<div class="grid-4" style="margin-bottom:18px">
+  <div class="metric"><div class="metric-label">Today's Sessions</div><div class="metric-value teal">3</div></div>
+  <div class="metric"><div class="metric-label">This Week</div><div class="metric-value">11</div></div>
+  <div class="metric"><div class="metric-label">This Month</div><div class="metric-value">38</div></div>
+  <div class="metric"><div class="metric-label">No-Shows (Apr)</div><div class="metric-value amber">2</div></div>
+</div>
+
+<!-- TODAY'S SCHEDULE -->
+<div class="card" style="margin-bottom:18px">
+  <div class="card-title">Today's Schedule — Tuesday, 29 April</div>
+  ${thSessionRow('9:30','AM','Sarah Ahmed','TechCorp · Session #4','completed')}
+  ${thSessionRow('11:00','AM','Ravi Patel','FinanceHub · Session #2','inprogress')}
+  ${thSessionRow('2:00','PM','Aisha Mahmoud','Orbit Solutions · Session #7','upcoming')}
+</div>
+
+<!-- 30-DAY CALENDAR VIEW -->
+<div class="card">
+  <div class="card-title">Upcoming Sessions — Next 30 Days</div>
+  <div style="font-size:12px;color:var(--ink3);margin-bottom:12px">Click any session to reschedule or cancel.</div>
+  ${renderGCal()}
+</div>
+</div>`;}
+
+function thSessionRow(time,ampm,name,meta,status){
+  const statusMap={
+    completed:{label:'Completed',cls:'status-completed',actions:`<button class="btn btn-sm btn-success" onclick="openThBookModal('${name}')">Book Follow-up</button>`},
+    inprogress:{label:'In Progress',cls:'status-inprogress',actions:`<button class="btn btn-sm btn-success" onclick="alert('Opening Google Meet...')">Join</button>`},
+    upcoming:{label:'Upcoming',cls:'status-upcoming',actions:`
+      <button class="btn btn-sm btn-success" onclick="alert('Opening Google Meet...')">Join</button>
+      <button class="btn btn-sm" onclick="openReschedule('therapist','${name}')">↻ Reschedule</button>
+      <button class="btn btn-sm btn-danger" onclick="openCancelTherapist('${name}')">Cancel</button>
+      <button class="btn btn-sm btn-danger" onclick="markNoShow('${name}')">No-Show</button>`},
+  };
+  const s=statusMap[status];
+  const isCompleted=status==='completed';
+  return`<div class="session-item" style="${isCompleted?'opacity:0.75;background:var(--warm)':''}">
+    <div class="session-time"><div class="time" style="${isCompleted?'color:var(--ink3)':''}">${time}</div><div class="date">${ampm}</div></div>
+    <div class="session-divider"></div>
+    <div class="session-info">
+      <div class="session-name">${name}</div>
+      <div class="session-meta">${meta}</div>
+    </div>
+    <div class="session-actions">
+      <span class="status-tag ${s.cls}"><span class="${status==='inprogress'?'status-pulse':''}"></span>${s.label}</span>
+      ${s.actions}
+    </div>
+  </div>`;}
+
+function renderGCal(){
+  const days=['Mo','Tu','We','Th','Fr','Sa','Su'];
+  const today=new Date();
+  const year=today.getFullYear();
+  const month=today.getMonth();
+  const monthNames=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const firstDay=new Date(year,month,1).getDay();
+  const offset=firstDay===0?6:firstDay-1;
+  const daysInMonth=new Date(year,month+1,0).getDate();
+
+  const sessions={
+    29:['Sarah A.','Ravi P.','Aisha M.'],
+    30:['Omar S.'],
+    1:['Priya D.','Sarah A.'],
+    5:['Ravi P.','Aisha M.'],
+    6:['Sarah A.'],
+    7:['Omar S.','Priya D.'],
+    8:['Ravi P.'],
+    12:['Sarah A.','Aisha M.','Omar S.'],
+    13:['Priya D.'],
+    14:['Ravi P.','Sarah A.'],
+  };
+
+  let html=`<div style="font-size:12px;color:var(--ink3);margin-bottom:8px;font-weight:500">${monthNames[month]} ${year}</div>
+  <div class="gcal-grid">`;
+  days.forEach(d=>html+=`<div class="gcal-day-hdr">${d}</div>`);
+  for(let i=0;i<offset;i++) html+=`<div class="gcal-cell empty-cell"></div>`;
+  for(let d=1;d<=daysInMonth;d++){
+    const isToday=d===today.getDate();
+    const isPast=d<today.getDate();
+    const daySessions=sessions[d]||[];
+    html+=`<div class="gcal-cell${isToday?' today-cell':''}${isPast?' empty-cell':''}">
+      <div class="gcal-date${isToday?' today-num':''}${isPast?' ':''}" style="${isPast?'color:#D1D5DB':''}">${d}</div>
+      ${daySessions.map(s=>`<div class="gcal-event" onclick="openGCalSession('${s}','${d} ${monthNames[month]}')">${s}</div>`).join('')}
+    </div>`;
+  }
+  html+=`</div>`;
+  return html;
+}
+
+function openGCalSession(name,date){
+  const action=confirm(`Session with ${name} on ${date}\n\nClick OK to Reschedule, Cancel to close.`);
+  if(action) openReschedule('therapist',name);
+}
+
+// ── THERAPIST SCHEDULE ──
+function thSchedule(){
+  const days=['Mo','Tu','We','Th','Fr','Sa','Su'];
+  const today=new Date();
+  const year=today.getFullYear();
+  const month=today.getMonth();
+  const monthNames=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const firstDay=new Date(year,month,1).getDay();
+  const offset=firstDay===0?6:firstDay-1;
+  const daysInMonth=new Date(year,month+1,0).getDate();
+  const blocked=[3,10,11,17,18,24,25];
+
+  let calHtml=`<div class="mini-cal-header" style="margin-bottom:10px">
+    <div class="mini-cal-nav">‹</div>
+    <div class="mini-cal-title">${monthNames[month]} ${year}</div>
+    <div class="mini-cal-nav">›</div>
+  </div>
+  <div class="mini-cal-grid">`;
+  days.forEach(d=>calHtml+=`<div class="mini-cal-day-hdr">${d}</div>`);
+  for(let i=0;i<offset;i++) calHtml+=`<div class="mini-cal-day empty"></div>`;
+  for(let d=1;d<=daysInMonth;d++){
+    const isToday=d===today.getDate();
+    const isPast=d<today.getDate();
+    const isBlocked=blocked.includes(d);
+    let cls=isToday?'today':isPast?'past':isBlocked?'blocked':'';
+    calHtml+=`<div class="mini-cal-day ${cls}" ${!isPast&&!isBlocked?`onclick="selectScheduleDate(${d},'${monthNames[month]} ${year}')"`:''}>${d}</div>`;
+  }
+  calHtml+=`</div>`;
+
+  return`<div class="page active">
+<div class="section-heading">My Schedule</div>
+<div class="section-sub">View availability and block time off.</div>
+<div class="grid-2" style="align-items:start">
+  <div>
+    <div class="card" style="margin-bottom:14px">
+      <div class="card-title">April 2025</div>
+      <div style="font-size:11px;color:var(--ink3);margin-bottom:10px">Click a date to block specific times.</div>
+      ${calHtml}
+      <div style="display:flex;gap:10px;margin-top:12px;font-size:11px">
+        <span><span style="display:inline-block;width:8px;height:8px;background:var(--teal);border-radius:50%;margin-right:4px"></span>Today</span>
+        <span><span style="display:inline-block;width:8px;height:8px;background:#FEF2F2;border:1px solid #FECACA;border-radius:50%;margin-right:4px"></span>Blocked</span>
+        <span><span style="display:inline-block;width:8px;height:8px;background:var(--border);border-radius:50%;margin-right:4px"></span>Past</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Working Hours & Settings</div>
+      <table class="data-table">
+        <tr><td style="font-size:12px">Working Hours</td><td style="text-align:right;font-size:12px"><strong>9:00 AM – 5:00 PM</strong></td></tr>
+        <tr><td style="font-size:12px">Break Duration</td><td style="text-align:right;font-size:12px"><strong>30 min between sessions</strong></td></tr>
+        <tr><td style="font-size:12px">Daily Session Cap</td><td style="text-align:right;font-size:12px"><strong>6 sessions / day</strong></td></tr>
+        <tr><td style="font-size:12px">Client Capacity</td><td style="text-align:right;font-size:12px"><strong>20 / 20 clients</strong></td></tr>
+      </table>
+      <div style="font-size:11px;color:var(--ink3);margin-top:10px">Settings managed by your Super Admin.</div>
+    </div>
+  </div>
+  <div class="card" id="schedule-right-panel">
+    <div style="text-align:center;padding:40px 20px;color:var(--ink3)">
+      <div style="font-size:32px;margin-bottom:10px">📅</div>
+      <div style="font-size:13px">Select a date on the calendar to view and block time slots.</div>
+    </div>
+  </div>
+</div>
+</div>`;}
+
+function selectScheduleDate(day,monthYear){
+  document.querySelectorAll('.mini-cal-day').forEach(d=>d.classList.remove('selected'));
+  event.target.classList.add('selected');
+  const slots=['9:00','9:30','10:00','10:30','11:00','11:30','12:00','12:30','13:00','13:30','14:00','14:30','15:00','15:30','16:00','16:30'];
+  const labels=['9:00 AM','9:30 AM','10:00 AM','10:30 AM','11:00 AM','11:30 AM','12:00 PM','12:30 PM','1:00 PM','1:30 PM','2:00 PM','2:30 PM','3:00 PM','3:30 PM','4:00 PM','4:30 PM'];
+  const booked=[0,1,4,10];
+  const blocked=[6,7];
+  let html=`<div style="font-size:13px;font-weight:600;color:var(--ink);margin-bottom:14px">${getWeekday(day)}, ${day} ${monthYear.split(' ')[0]} — Select slots to block</div>
+    <div class="grid-2" style="gap:6px;margin-bottom:14px">`;
+  labels.forEach((l,i)=>{
+    const isBooked=booked.includes(i);
+    const isBlocked=blocked.includes(i);
+    html+=`<div class="slot${isBooked?' taken':isBlocked?' blocked-slot':''}" style="font-size:11px"
+      ${!isBooked&&!isBlocked?`onclick="toggleBlock(this)"`:''} title="${isBooked?'Session booked':isBlocked?'Already blocked':''}">${l}${isBooked?' 🔒':isBlocked?' ✕':''}</div>`;
+  });
+  html+=`</div>
+    <div style="font-size:11px;color:var(--ink3);margin-bottom:12px"><span style="background:var(--teal-light);padding:2px 7px;border-radius:10px;color:var(--teal)">Available</span> &nbsp; <span style="background:#F9FAFB;padding:2px 7px;border-radius:10px;text-decoration:line-through">Booked</span> &nbsp; <span style="background:#FEF3C7;padding:2px 7px;border-radius:10px;color:var(--amber)">Blocked</span></div>
+    <button class="btn btn-primary" onclick="saveBlock()">Save Blocks</button>`;
+  document.getElementById('schedule-right-panel').innerHTML=html;
+}
+
+function toggleBlock(el){
+  el.classList.toggle('selected');
+  el.classList.toggle('blocked-slot');
+}
+function saveBlock(){alert('Schedule blocks saved and synced to your availability calendar.');}
+
+// ── MY CLIENTS ──
+function thClients(){return`<div class="page active">
+<div class="section-heading">My Clients</div>
+<div class="section-sub">All clients currently assigned to you.</div>
+<div style="display:flex;gap:10px;margin-bottom:16px">
+  <input class="form-input" placeholder="Search by name..." style="max-width:260px" oninput="filterClients(this.value)"/>
+  <select class="form-input form-select" style="max-width:200px">
+    <option>All Clients</option>
+    <option>Recent Sessions</option>
+    <option>Inactive (2+ weeks)</option>
+    <option>Awaiting Follow-up</option>
+  </select>
+</div>
+<div class="card">
+<table class="data-table" id="clients-table">
+<thead><tr><th>Name</th><th>Organisation</th><th>First Session</th><th>Sessions</th><th>Last Session</th><th>Next Session</th><th>Remaining</th><th>Actions</th></tr></thead>
+<tbody>
+  ${clientRow('Sarah Ahmed','TechCorp','1 Mar 2025',4,'22 Apr','29 Apr',32)}
+  ${clientRow('Ravi Patel','FinanceHub','15 Mar 2025',2,'15 Apr','29 Apr',45)}
+  ${clientRow('Aisha Mahmoud','Orbit Solutions','10 Jan 2025',7,'14 Apr','29 Apr',12)}
+  ${clientRow('Omar Sheikh','TechCorp','5 Apr 2025',1,'20 Apr','2 May',48)}
+  ${clientRow('Priya Das','MediaHub','20 Feb 2025',5,'10 Apr','5 May',28)}
+</tbody>
+</table>
+</div>
+</div>`;}
+
+function clientRow(name,org,first,sessions,last,next,rem){
+  return`<tr>
+    <td><strong>${name}</strong></td><td>${org}</td><td style="font-size:12px">${first}</td>
+    <td>${sessions}</td><td style="font-size:12px">${last}</td><td style="font-size:12px">${next}</td>
+    <td><span class="badge ${rem<20?'badge-amber':'badge-teal'}">${rem}h</span></td>
+    <td><div style="display:flex;gap:4px">
+      <button class="btn btn-sm btn-success" onclick="openThBookModal('${name}')">Book Session</button>
+      <button class="btn btn-sm btn-warn" onclick="alert('Follow-up notification sent to ${name}.')">Notify</button>
+    </div></td>
+  </tr>`;}
+
+function filterClients(q){/* filter rows */}
+
+function openThBookModal(name){
+  document.getElementById('th-book-client-name').textContent=name;
+  document.getElementById('th-book-mini-cal-wrap').innerHTML=renderMiniCalForModal();
+  document.getElementById('th-book-slots').style.display='none';
+  document.getElementById('th-book-modal').classList.add('open');
+}
+
+function renderMiniCalForModal(){
+  const days=['Mo','Tu','We','Th','Fr','Sa','Su'];
+  const today=new Date();
+  const year=today.getFullYear();
+  const month=today.getMonth();
+  const monthNames=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const firstDay=new Date(year,month,1).getDay();
+  const offset=firstDay===0?6:firstDay-1;
+  const daysInMonth=new Date(year,month+1,0).getDate();
+  const hasSession=[29,30,1,5,6,7,8,12,13,14];
+  let html=`<div class="mini-cal-header" style="margin-bottom:8px">
+    <div class="mini-cal-nav">‹</div>
+    <div class="mini-cal-title">${monthNames[month]} ${year}</div>
+    <div class="mini-cal-nav">›</div>
+  </div><div class="mini-cal-grid">`;
+  days.forEach(d=>html+=`<div class="mini-cal-day-hdr">${d}</div>`);
+  for(let i=0;i<offset;i++) html+=`<div class="mini-cal-day empty"></div>`;
+  for(let d=1;d<=daysInMonth;d++){
+    const isToday=d===today.getDate();
+    const isPast=d<today.getDate();
+    const hasSes=hasSession.includes(d);
+    let cls=isToday?'today':isPast?'past':hasSes?'has-session':'';
+    html+=`<div class="mini-cal-day ${cls}" ${!isPast?`onclick="selectThBookDate(${d})"`:''}>
+      ${d}${hasSes&&!isPast?`<div class="session-dot"></div>`:''}
+    </div>`;
+  }
+  html+=`</div>`;
+  return html;
+}
+
+function selectThBookDate(d){
+  document.querySelectorAll('#th-book-mini-cal-wrap .mini-cal-day').forEach(el=>el.classList.remove('selected'));
+  event.target.closest('.mini-cal-day').classList.add('selected');
+  document.getElementById('th-book-slots').style.display='block';
+}
+function selectThBookSlot(el){
+  document.querySelectorAll('#th-book-modal .slot').forEach(s=>s.classList.remove('selected'));
+  el.classList.add('selected');
+}
+function confirmThBook(){
+  closeModal('th-book-modal');
+  alert('Session booked and confirmed! Google Meet link sent to the client via email and WhatsApp (if opted in).');
+}
+
+// ── THERAPIST EARNINGS ──
+function thEarnings(){return`<div class="page active">
+<div class="section-heading">Earnings</div>
+<div class="section-sub">Your session earnings. Payroll processed externally.</div>
+<div class="grid-3" style="margin-bottom:18px">
+  <div class="metric"><div class="metric-label">Sessions This Month</div><div class="metric-value teal">38</div></div>
+  <div class="metric"><div class="metric-label">Total Earned</div><div class="metric-value green">₹76,000</div></div>
+  <div class="metric"><div class="metric-label">No-Shows Counted</div><div class="metric-value amber">2</div></div>
+</div>
+<div class="card" style="margin-bottom:16px">
+  <div class="card-title">Breakdown — April 2025</div>
+  <div style="display:flex;flex-direction:column;gap:0">
+    <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);font-size:13px"><span>Standard sessions (36 × ₹2,000)</span><strong style="color:var(--teal)">₹72,000</strong></div>
+    <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);font-size:13px"><span>No-show sessions (2 × ₹2,000)</span><strong style="color:var(--teal)">₹4,000</strong></div>
+    <div style="display:flex;justify-content:space-between;padding:10px 0;font-size:13px;font-weight:600"><span>Total</span><strong style="color:var(--teal)">₹76,000</strong></div>
+  </div>
+</div>
+<div class="card">
+  <div class="card-title">Monthly Summary</div>
+  <div class="chart-bar-wrap">
+    ${bRow('Nov','₹58k',58)}${bRow('Dec','₹42k',42)}${bRow('Jan','₹68k',68)}
+    ${bRow('Feb','₹72k',72)}${bRow('Mar','₹80k',80)}${bRow('Apr','₹76k',76,true)}
+  </div>
+</div>
+</div>`;}
+
+function bRow(l,v,p,h=false){return`<div class="chart-bar-row"><div class="chart-bar-label">${l}</div><div class="chart-bar-track"><div class="chart-bar-fill" style="width:${p}%;${h?'background:var(--amber)':''}"><span class="chart-bar-val">${v}</span></div></div></div>`;}
+
+// ── THERAPIST PROFILE ──
+function thProfile(){return`<div class="page active">
+<div class="section-heading">My Profile</div>
+<div class="section-sub">Your profile is managed by Kaizen's Super Admin.</div>
+<div class="grid-2">
+  <div class="card">
+    <div class="therapist-avatar" style="width:64px;height:64px;font-size:22px;margin-bottom:14px">PN</div>
+    <div style="font-size:18px;font-weight:600;margin-bottom:2px">Dr. Priya Nair</div>
+    <div style="font-size:12px;color:var(--ink3);margin-bottom:14px">Clinical Psychologist</div>
+    <div class="gcal-status" style="margin-bottom:14px">
+      <div class="gcal-dot"></div>
+      <strong>Google Calendar Connected</strong> — Syncing both ways
+    </div>
+    <div class="divider"></div>
+    <table class="data-table">
+      <tr><td style="font-size:12px">Email</td><td style="text-align:right;font-size:12px">priya@kaizenwb.com</td></tr>
+      <tr><td style="font-size:12px">Languages</td><td style="text-align:right;font-size:12px">English, Hindi</td></tr>
+      <tr><td style="font-size:12px">Currency</td><td style="text-align:right;font-size:12px">INR (₹)</td></tr>
+      <tr><td style="font-size:12px">Status</td><td style="text-align:right"><span class="badge badge-green">Active</span></td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <div class="card-title">Specialisations</div>
+    <div class="therapist-tags" style="margin-bottom:16px">
+      <span class="tag">Anxiety</span><span class="tag">Relationships</span><span class="tag">Self-esteem</span><span class="tag">Depression</span><span class="tag">Stress</span>
+    </div>
+    <div class="card-title">Qualifications</div>
+    <div style="font-size:12px;color:var(--ink2);line-height:1.9">
+      M.Phil Clinical Psychology — NIMHANS Bangalore<br/>
+      B.A. Psychology — Delhi University<br/>
+      Certified CBT Practitioner — Beck Institute
+    </div>
+    <div class="divider"></div>
+    <div style="font-size:11px;color:var(--ink3)">To update your profile, contact your Super Admin.</div>
+  </div>
+</div>
+</div>`;}
+
+// ════════════════════════════════════════════════════════════
+// HR PAGES
+// ════════════════════════════════════════════════════════════
+function hrDash(){return`<div class="page active">
+<div class="section-heading">HR Dashboard</div>
+<div class="section-sub">All data is anonymised. Employee names are not visible to HR.</div>
+<div class="notice warn" style="margin-bottom:16px">Package at 72% utilisation — 140 hours remaining. Consider planning a top-up with Kaizen.</div>
+<div class="grid-4" style="margin-bottom:16px">
+  <div class="metric"><div class="metric-label">Active Users</div><div class="metric-value teal">31</div><div class="metric-sub">+1 this week</div></div>
+  <div class="metric"><div class="metric-label">Sessions Booked</div><div class="metric-value">48</div><div class="metric-sub">This month</div></div>
+  <div class="metric"><div class="metric-label">Completion Rate</div><div class="metric-value green">87%</div></div>
+  <div class="metric"><div class="metric-label">Hours Remaining</div><div class="metric-value amber">140h</div><div class="metric-sub">of 500h</div></div>
+</div>
+<div class="grid-2" style="margin-bottom:16px">
+  <div class="card">
+    <div class="card-title">Hours Utilisation</div>
+    <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--ink3);margin-bottom:4px"><span>360h used</span><span>140h remaining</span></div>
+    <div class="progress-wrap"><div class="progress-fill warning" style="width:72%"></div></div>
+    <div style="font-size:11px;color:var(--amber);margin-top:6px">72% — Alert threshold reached</div>
+    <div class="divider"></div>
+    <div style="font-size:12px;color:var(--ink3)">Expiry: <strong style="color:var(--ink)">31 December 2025</strong></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Monthly Trend</div>
+    <div class="chart-bar-wrap">
+      ${bRow('Nov','42h',42)}${bRow('Dec','28h',28)}${bRow('Jan','55h',55)}
+      ${bRow('Feb','61h',61)}${bRow('Mar','72h',72)}${bRow('Apr','62h',62,true)}
+    </div>
+  </div>
+</div>
+<div class="grid-2">
+  <div class="card">
+    <div class="card-title">Wellbeing Indicators</div>
+    <table class="data-table">
+      <tr><td style="font-size:12px">Engagement Rate</td><td style="text-align:right"><span class="badge badge-green">78%</span></td></tr>
+      <tr><td style="font-size:12px">Avg Sessions / Employee</td><td style="text-align:right;font-size:12px"><strong>1.5 / month</strong></td></tr>
+      <tr><td style="font-size:12px">No-Show Rate</td><td style="text-align:right"><span class="badge badge-amber">8%</span></td></tr>
+      <tr><td style="font-size:12px">Cancellation Rate</td><td style="text-align:right;font-size:12px">11%</td></tr>
+      <tr><td style="font-size:12px">Waitlist Frequency</td><td style="text-align:right"><span class="badge badge-red">High</span></td></tr>
+      <tr><td style="font-size:12px">Peak Booking Day</td><td style="text-align:right;font-size:12px"><strong>Tuesday</strong></td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <div class="card-title">User Activity</div>
+    <table class="data-table">
+      <tr><td style="font-size:12px">Registered</td><td style="text-align:right;font-size:12px"><strong>38</strong></td></tr>
+      <tr><td style="font-size:12px">Active</td><td style="text-align:right"><span class="badge badge-teal">31</span></td></tr>
+      <tr><td style="font-size:12px">Inactive (never booked)</td><td style="text-align:right;font-size:12px"><strong>7</strong></td></tr>
+      <tr><td style="font-size:12px">New this month</td><td style="text-align:right;font-size:12px"><strong>3</strong></td></tr>
+    </table>
+    <button class="btn btn-sm" style="margin-top:12px" onclick="alert('Reminder sent to 7 inactive users.')">Resend Invite to Inactive</button>
+  </div>
+</div>
+</div>`;}
+
+function hrEmployees(){return`<div class="page active">
+<div class="section-heading">Employee Overview</div>
+<div class="section-sub">Numbers only — employee names are not visible to HR.</div>
+<div class="notice" style="margin-bottom:16px">🔒 Employee confidentiality is fully protected. HR sees aggregated numbers only. <a href="#" style="color:var(--teal)">Privacy Policy</a></div>
+<div class="card" style="margin-bottom:14px">
+  <div class="card-title">Bulk Upload</div>
+  <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+    <input type="file" accept=".csv" style="font-size:12px;flex:1;min-width:200px"/>
+    <button class="btn btn-primary" onclick="alert('CSV uploaded. Invitation emails sent to 5 new employees.')">Upload CSV</button>
+    <button class="btn" onclick="alert('Self-registration link copied!')">Copy Registration Link</button>
+  </div>
+  <div style="font-size:11px;color:var(--ink3);margin-top:8px">CSV format: Name, Company Email. Employees self-complete registration and sign consent.</div>
+</div>
+<div class="card">
+  <div class="card-title" style="justify-content:space-between"><span>Summary</span><button class="btn btn-sm" onclick="alert('Downloading...')">Download Report</button></div>
+  <div class="grid-4" style="margin-bottom:14px">
+    <div class="metric"><div class="metric-label">Total Registered</div><div class="metric-value">38</div></div>
+    <div class="metric"><div class="metric-label">Active</div><div class="metric-value teal">31</div></div>
+    <div class="metric"><div class="metric-label">Inactive</div><div class="metric-value amber">7</div></div>
+    <div class="metric"><div class="metric-label">New This Month</div><div class="metric-value green">3</div></div>
+  </div>
+  <div class="notice info">To remove an employee, contact Kaizen Admin: <a href="mailto:admin@kaizenwb.com" style="color:var(--teal)">admin@kaizenwb.com</a></div>
+</div>
+</div>`;}
+
+function hrPackage(){return`<div class="page active">
+<div class="section-heading">Package & Hours</div>
+<div class="section-sub">Your organisation's contracted therapy hours.</div>
+<div class="grid-2" style="margin-bottom:16px">
+  <div class="card">
+    <div class="card-title">Contract Details</div>
+    <table class="data-table">
+      <tr><td style="font-size:12px">Organisation</td><td style="text-align:right;font-size:12px"><strong>TechCorp</strong></td></tr>
+      <tr><td style="font-size:12px">Hours Purchased</td><td style="text-align:right;font-size:12px"><strong>500h</strong></td></tr>
+      <tr><td style="font-size:12px">Hours Used</td><td style="text-align:right;font-size:12px"><strong>360h</strong></td></tr>
+      <tr><td style="font-size:12px">Hours Remaining</td><td style="text-align:right"><span class="badge badge-amber">140h</span></td></tr>
+      <tr><td style="font-size:12px">Contract Expiry</td><td style="text-align:right;font-size:12px"><strong>31 Dec 2025</strong></td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <div class="card-title">Utilisation</div>
+    <div style="font-size:36px;font-weight:300;color:var(--amber);margin-bottom:8px">72%</div>
+    <div class="progress-wrap"><div class="progress-fill warning" style="width:72%"></div></div>
+    <div style="display:flex;flex-direction:column;gap:6px;margin-top:12px;font-size:12px">
+      <div style="display:flex;align-items:center;gap:6px"><span class="badge badge-amber">Active</span>70% alert triggered</div>
+      <div style="color:var(--ink3)">80% alert at 400h · 90% alert at 450h</div>
+    </div>
+    <div class="divider"></div>
+    <div style="font-size:12px;color:var(--ink3)">For top-ups: <a href="mailto:admin@kaizenwb.com" style="color:var(--teal)">admin@kaizenwb.com</a></div>
+  </div>
+</div>
+</div>`;}
+
+function hrReports(){return`<div class="page active">
+<div class="section-heading">Reports</div>
+<div class="section-sub">Download anonymised usage summaries.</div>
+<div class="card">
+  <div class="card-title">Generate Report</div>
+  <div class="grid-2" style="margin-bottom:16px">
+    <div class="form-row"><label class="form-label">Report Type</label>
+      <select class="form-input form-select"><option>Monthly Usage Summary</option><option>Quarterly Summary</option></select></div>
+    <div class="form-row"><label class="form-label">Period</label>
+      <select class="form-input form-select"><option>April 2025</option><option>March 2025</option><option>Q1 2025</option></select></div>
+  </div>
+  <div style="display:flex;gap:10px">
+    <button class="btn btn-primary" onclick="alert('Downloading PDF...')">Download PDF</button>
+    <button class="btn" onclick="alert('Downloading CSV...')">Download CSV</button>
+  </div>
+  <div class="notice" style="margin-top:14px">All reports contain anonymised aggregate data only.</div>
+</div>
+</div>`;}
+
+// ════════════════════════════════════════════════════════════
+// SUPER ADMIN PAGES
+// ════════════════════════════════════════════════════════════
+function saDash(){return`<div class="page active">
+<div class="section-heading">Platform Overview</div>
+<div class="section-sub">Real-time snapshot across all organisations and therapists.</div>
+<div class="grid-4" style="margin-bottom:16px">
+  <div class="metric"><div class="metric-label">Organisations</div><div class="metric-value teal">4</div></div>
+  <div class="metric"><div class="metric-label">Active Therapists</div><div class="metric-value">6</div></div>
+  <div class="metric"><div class="metric-label">Total Employees</div><div class="metric-value">124</div></div>
+  <div class="metric"><div class="metric-label">Sessions This Month</div><div class="metric-value green">186</div></div>
+</div>
+<div class="grid-2" style="margin-bottom:16px">
+  <div class="card">
+    <div class="card-title">Organisation Alerts</div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <div style="display:flex;align-items:center;gap:10px;padding:10px;background:#FEF9C3;border-radius:8px;font-size:12px"><span class="badge badge-amber">72%</span><span><strong>TechCorp</strong> — 140h remaining</span></div>
+      <div style="display:flex;align-items:center;gap:10px;padding:10px;background:#FEF2F2;border-radius:8px;font-size:12px"><span class="badge badge-red">28d</span><span><strong>Orbit Solutions</strong> — expires 26 May</span></div>
+      <div style="display:flex;align-items:center;gap:10px;padding:10px;background:var(--warm);border-radius:8px;font-size:12px"><span class="badge badge-gray">OK</span><span><strong>FinanceHub</strong> — 62% used</span></div>
+      <div style="display:flex;align-items:center;gap:10px;padding:10px;background:var(--warm);border-radius:8px;font-size:12px"><span class="badge badge-gray">OK</span><span><strong>MediaHub</strong> — 44% used</span></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">Therapist Load</div>
+    <table class="data-table">
+      <thead><tr><th>Therapist</th><th>Clients</th><th>Today</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td style="font-size:12px">Dr. Priya Nair</td><td>18/20</td><td>3</td><td><span class="badge badge-teal">Active</span></td></tr>
+        <tr><td style="font-size:12px">Dr. Arjun Mehta</td><td>20/20</td><td>5</td><td><span class="badge badge-red">At Capacity</span></td></tr>
+        <tr><td style="font-size:12px">Dr. Sara Khan</td><td>12/20</td><td>2</td><td><span class="badge badge-teal">Active</span></td></tr>
+        <tr><td style="font-size:12px">Dr. Vikram R.</td><td>15/20</td><td>4</td><td><span class="badge badge-teal">Active</span></td></tr>
+        <tr><td style="font-size:12px">Dr. Meera L.</td><td>8/20</td><td>0</td><td><span class="badge badge-amber">On Leave</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+<div class="card">
+  <div class="card-title">Platform-Wide Stats</div>
+  <div class="grid-4">
+    <div class="metric"><div class="metric-label">Completion Rate</div><div class="metric-value green">88%</div></div>
+    <div class="metric"><div class="metric-label">No-Show Rate</div><div class="metric-value amber">7%</div></div>
+    <div class="metric"><div class="metric-label">Engagement Rate</div><div class="metric-value teal">79%</div></div>
+    <div class="metric"><div class="metric-label">Hours Billed</div><div class="metric-value">1,240h</div></div>
+  </div>
+</div>
+</div>`;}
+
+function saOrgs(){return`<div class="page active">
+<div class="section-heading">Organisations</div>
+<div class="section-sub">Manage all contracted organisations.</div>
+<div style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap">
+  <input class="form-input" placeholder="Search..." style="max-width:240px"/>
+  <select class="form-input form-select" style="max-width:160px"><option>All Statuses</option><option>Active</option><option>Expired</option></select>
+  <button class="btn btn-primary" onclick="alert('Onboarding new organisation...')">+ Onboard Organisation</button>
+</div>
+<div class="card" style="margin-bottom:20px">
+<table class="data-table">
+<thead><tr><th>Organisation</th><th>Domain</th><th>Employees</th><th>Hours</th><th>Expiry</th><th>Status</th><th>Actions</th></tr></thead>
+<tbody>
+  ${saOrgRow('TechCorp','techcorp.com',31,360,500,'31 Dec 2025','active')}
+  ${saOrgRow('FinanceHub','financehub.ae',28,186,300,'31 Dec 2025','active')}
+  ${saOrgRow('Orbit Solutions','orbit.ae',42,210,250,'26 May 2025','active')}
+  ${saOrgRow('MediaHub','mediahub.com',23,88,200,'31 Mar 2026','active')}
+</tbody>
+</table>
+</div>
+<div class="card">
+  <div class="card-title">Onboard New Organisation</div>
+  <div class="grid-2">
+    <div class="form-row"><label class="form-label">Organisation Name</label><input class="form-input" placeholder="Company name"/></div>
+    <div class="form-row"><label class="form-label">Company Domain</label><input class="form-input" placeholder="company.com"/></div>
+    <div class="form-row"><label class="form-label">Hours Purchased</label><input class="form-input" type="number" placeholder="500"/></div>
+    <div class="form-row"><label class="form-label">Contract Expiry</label><input class="form-input" type="date"/></div>
+    <div class="form-row"><label class="form-label">HR Email</label><input class="form-input" placeholder="hr@company.com"/></div>
+  </div>
+  <button class="btn btn-primary" onclick="alert('Organisation onboarded! HR invite sent.')">Onboard & Send HR Invite</button>
+</div>
+</div>`;}
+
+function saOrgRow(name,domain,emp,used,total,expiry,status){
+  const pct=Math.round(used/total*100);
+  const pc=pct>=90?'danger':pct>=70?'warning':'';
+  return`<tr>
+    <td><strong>${name}</strong></td><td style="font-size:12px;color:var(--ink3)">${domain}</td><td>${emp}</td>
+    <td><div style="display:flex;align-items:center;gap:8px;min-width:120px">
+      <div class="progress-wrap" style="flex:1;margin:0"><div class="progress-fill ${pc}" style="width:${pct}%"></div></div>
+      <span style="font-size:11px;color:var(--ink3);white-space:nowrap">${used}/${total}h</span>
+    </div></td>
+    <td style="font-size:12px">${expiry}</td>
+    <td><span class="badge badge-green">${status}</span></td>
+    <td><div style="display:flex;gap:4px">
+      <button class="btn btn-sm" onclick="alert('Viewing ${name}...')">View</button>
+      <button class="btn btn-sm btn-success" onclick="alert('Top-up for ${name}...')">Top Up</button>
+    </div></td>
+  </tr>`;}
+
+function saTherapists(){return`<div class="page active">
+<div class="section-heading">Therapists</div>
+<div class="section-sub">Manage all therapist profiles and capacity.</div>
+<div style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap">
+  <input class="form-input" placeholder="Search therapists..." style="max-width:240px"/>
+  <select class="form-input form-select" style="max-width:160px"><option>All Statuses</option><option>Active</option><option>On Leave</option><option>Deactivated</option></select>
+  <button class="btn btn-primary" onclick="alert('Adding new therapist...')">+ Add Therapist</button>
+</div>
+<div class="card">
+<table class="data-table">
+<thead><tr><th>Therapist</th><th>Specialisations</th><th>Languages</th><th>Clients</th><th>Daily Cap</th><th>Currency</th><th>Status</th><th>Actions</th></tr></thead>
+<tbody>
+  ${saThRow('Dr. Priya Nair','Anxiety, Relationships','EN, HI',18,20,6,'INR','active')}
+  ${saThRow('Dr. Arjun Mehta','Trauma, Burnout','EN',20,20,6,'INR','active')}
+  ${saThRow('Dr. Sara Khan','Grief, Stress','EN, AR',12,20,5,'AED','active')}
+  ${saThRow('Dr. Vikram R.','Depression, CBT','EN, HI',15,20,6,'INR','active')}
+  ${saThRow('Dr. Meera L.','Anxiety, OCD','EN',8,20,5,'INR','leave')}
+</tbody>
+</table>
+</div>
+</div>`;}
+
+function saThRow(name,spec,langs,clients,cap,daily,cur,status){
+  return`<tr>
+    <td><strong>${name}</strong></td><td style="font-size:11px">${spec}</td><td style="font-size:12px">${langs}</td>
+    <td><span class="badge ${clients>=cap?'badge-red':'badge-teal'}">${clients}/${cap}</span></td>
+    <td style="font-size:12px">${daily}/day</td><td style="font-size:12px">${cur}</td>
+    <td><span class="badge badge-${status==='active'?'green':status==='leave'?'amber':'gray'}">${status==='leave'?'On Leave':status}</span></td>
+    <td><button class="btn btn-sm" onclick="alert('Editing ${name}...')">Edit</button></td>
+  </tr>`;}
+
+function saContent(){return`<div class="page active">
+<div class="section-heading">Content & Alerts</div>
+<div class="section-sub">Manage resources, alerts, consent form, and questionnaire.</div>
+<div class="grid-2" style="margin-bottom:16px">
+  <div class="card">
+    <div class="card-title">Push Alert Bar Message</div>
+    <div class="form-row"><label class="form-label">Target</label>
+      <select class="form-input form-select"><option>All — Employees + HR</option><option>Specific Organisation</option><option>HR Only</option><option>Employees Only</option></select></div>
+    <div class="form-row"><label class="form-label">Message</label><textarea class="form-input" rows="3" placeholder="Your message..."></textarea></div>
+    <div class="form-row"><label class="form-label">Type</label>
+      <select class="form-input form-select"><option>Info (teal)</option><option>Warning (amber)</option></select></div>
+    <button class="btn btn-primary" onclick="alert('Alert pushed!')">Push Alert</button>
+  </div>
+  <div class="card">
+    <div class="card-title">Testimonial Moderation</div>
+    <div style="background:var(--warm);border-radius:var(--radius);padding:12px;margin-bottom:10px">
+      <div style="font-size:11px;color:var(--ink3);margin-bottom:4px">For Dr. Priya Nair — Pending</div>
+      <div style="font-size:13px;color:var(--ink);font-style:italic;margin-bottom:10px">"Sessions have completely changed how I deal with stress at work."</div>
+      <div style="display:flex;gap:6px">
+        <button class="btn btn-sm btn-success" onclick="alert('Approved!')">Approve</button>
+        <button class="btn btn-sm btn-warn" onclick="alert('Editing...')">Edit</button>
+        <button class="btn btn-sm btn-danger" onclick="alert('Rejected.')">Reject</button>
+      </div>
+    </div>
+    <div style="font-size:12px;color:var(--ink3)">2 testimonials pending review</div>
+  </div>
+</div>
+<div class="card">
+  <div class="card-title" style="justify-content:space-between"><span>Resources</span><button class="btn btn-sm btn-primary" onclick="alert('Adding content...')">+ Add Content</button></div>
+  <table class="data-table">
+    <thead><tr><th>Title</th><th>Type</th><th>Published</th><th>Actions</th></tr></thead>
+    <tbody>
+      <tr><td>Understanding Anxiety</td><td>Article</td><td>1 Mar 2025</td><td><button class="btn btn-sm" onclick="alert('Editing...')">Edit</button></td></tr>
+      <tr><td>Burnout vs. Stress</td><td>Article</td><td>15 Mar 2025</td><td><button class="btn btn-sm" onclick="alert('Editing...')">Edit</button></td></tr>
+      <tr><td>Mindfulness for Beginners</td><td>Guide</td><td>1 Apr 2025</td><td><button class="btn btn-sm" onclick="alert('Editing...')">Edit</button></td></tr>
+    </tbody>
+  </table>
+</div>
+</div>`;}
+
+function saLogs(){return`<div class="page active">
+<div class="section-heading">Audit Logs</div>
+<div class="section-sub">Platform activity logs for accountability and security.</div>
+<div style="display:flex;background:#F3F4F6;border-radius:8px;padding:3px;gap:2px;margin-bottom:16px;max-width:600px">
+  <button class="toggle-btn active" onclick="switchLog(this)">Hours Top-Ups</button>
+  <button class="toggle-btn" onclick="switchLog(this)">Deactivations</button>
+  <button class="toggle-btn" onclick="switchLog(this)">Therapist Changes</button>
+  <button class="toggle-btn" onclick="switchLog(this)">Testimonials</button>
+</div>
+<div class="card">
+<table class="data-table">
+<thead><tr><th>Date & Time</th><th>Organisation</th><th>Action</th><th>Hours Added</th><th>New Total</th><th>Done By</th></tr></thead>
+<tbody>
+  <tr><td style="font-size:12px">1 Jan 2025, 10:00 AM</td><td>TechCorp</td><td>Initial Contract</td><td>+500h</td><td>500h</td><td>Admin KW</td></tr>
+  <tr><td style="font-size:12px">1 Feb 2025, 2:00 PM</td><td>FinanceHub</td><td>Initial Contract</td><td>+300h</td><td>300h</td><td>Admin KW</td></tr>
+  <tr><td style="font-size:12px">15 Mar 2025, 11:00 AM</td><td>Orbit Solutions</td><td>Top-Up</td><td>+100h</td><td>250h</td><td>Admin KW</td></tr>
+  <tr><td style="font-size:12px">1 Apr 2025, 9:00 AM</td><td>MediaHub</td><td>Initial Contract</td><td>+200h</td><td>200h</td><td>Admin KW</td></tr>
+</tbody>
+</table>
+</div>
+</div>`;}
+
+// ════════════════════════════════════════════════════════════
+// REGISTRATION PAGE
+// ════════════════════════════════════════════════════════════
+function empRegister(){return`<div class="page active">
+<div style="max-width:660px;margin:0 auto">
+  <div style="text-align:center;padding:24px 0 20px">
+    <div style="font-family:'Playfair Display',serif;font-size:22px;color:var(--teal);margin-bottom:4px">Kaizen Wellbeing</div>
+    <div style="font-size:12px;color:var(--ink3);margin-bottom:16px">Create your account to begin your wellbeing journey</div>
+    <div style="font-size:12px;background:var(--teal-light);color:var(--teal);padding:8px 16px;border-radius:20px;display:inline-block">🔒 Everything is strictly confidential — your employer cannot see your sessions.</div>
+  </div>
+  <div class="step-indicator">
+    <div class="step-dot-wrap"><div class="step-num active" id="rn1">1</div><div class="step-label active" id="rl1">Your Details</div></div>
+    <div class="step-line" id="rl12"></div>
+    <div class="step-dot-wrap"><div class="step-num" id="rn2">2</div><div class="step-label" id="rl2">Questionnaire</div></div>
+    <div class="step-line" id="rl23"></div>
+    <div class="step-dot-wrap"><div class="step-num" id="rn3">3</div><div class="step-label" id="rl3">Consent & Sign</div></div>
+  </div>
+  <div id="rp1">
+    <div class="card" style="margin-bottom:14px">
+      <div class="card-title">Personal Details</div>
+      <div class="grid-2">
+        <div class="form-row"><label class="form-label">First Name</label><input class="form-input" value="Sarah"/></div>
+        <div class="form-row"><label class="form-label">Last Name</label><input class="form-input" value="Ahmed"/></div>
+      </div>
+      <div class="form-row"><label class="form-label">Company Email <span style="color:var(--red)">*</span></label>
+        <input class="form-input" value="sarah@techcorp.com"/>
+        <div style="font-size:11px;color:var(--ink3);margin-top:3px">Must be your company email — used to identify your organisation.</div>
+      </div>
+      <div class="grid-2">
+        <div class="form-row"><label class="form-label">Password</label><input class="form-input" type="password" value="••••••••"/></div>
+        <div class="form-row"><label class="form-label">Confirm Password</label><input class="form-input" type="password" value="••••••••"/></div>
+      </div>
+    </div>
+    <div class="card" style="margin-bottom:14px">
+      <div class="card-title">Notifications</div>
+      <div class="form-row"><label class="form-label">WhatsApp Number (optional)</label><input class="form-input" value="+971 50 123 4567"/></div>
+      <div class="form-row"><label class="form-label">Notification Preference</label>
+        <select class="form-input form-select"><option>Email + WhatsApp reminders</option><option>Email only</option></select></div>
+    </div>
+    <div style="display:flex;justify-content:flex-end"><button class="btn btn-primary" style="padding:10px 24px" onclick="rGo(2)">Next →</button></div>
+  </div>
+  <div id="rp2" style="display:none">
+    <div class="notice">Your answers help us recommend the right therapist. <strong>You can still choose any therapist.</strong></div>
+    <div class="card" style="margin-bottom:14px">
+      <div class="card-title">About You</div>
+      <div class="form-row"><label class="form-label">What brings you to therapy?</label>
+        <select class="form-input form-select"><option selected>Anxiety & Stress</option><option>Relationships</option><option>Burnout</option><option>Trauma</option><option>Depression</option><option>General Wellbeing</option></select></div>
+      <div class="form-row"><label class="form-label">Previous therapy experience?</label>
+        <select class="form-input form-select"><option>Yes</option><option>No, first time</option><option>Prefer not to say</option></select></div>
+      <div class="form-row"><label class="form-label">Preferred therapist gender?</label>
+        <select class="form-input form-select"><option>No preference</option><option>Female</option><option>Male</option></select></div>
+      <div class="form-row"><label class="form-label">Preferred session language</label>
+        <select class="form-input form-select"><option>English</option><option>Hindi / Urdu</option><option>Arabic</option></select></div>
+    </div>
+    <div style="display:flex;justify-content:space-between"><button class="btn" onclick="rGo(1)">← Back</button><button class="btn btn-primary" style="padding:10px 24px" onclick="rGo(3)">Next →</button></div>
+  </div>
+  <div id="rp3" style="display:none">
+    <div class="card" style="margin-bottom:14px">
+      <div class="card-title">Privacy & Confidentiality</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px">
+        <div style="background:var(--teal-light);border-radius:8px;padding:12px;font-size:12px;color:var(--teal-dark)"><strong style="display:block;margin-bottom:5px;color:var(--teal)">✓ Your employer CAN see</strong>Anonymised totals only — sessions booked, hours used. No names or individual data.</div>
+        <div style="background:#ECFDF5;border-radius:8px;padding:12px;font-size:12px;color:#065F46"><strong style="display:block;margin-bottom:5px;color:var(--green)">✕ Your employer CANNOT see</strong>Your name, email, session times, therapist, or any identifying information.</div>
+      </div>
+      <div class="card-title" style="margin-top:4px">Consent Form</div>
+      <div style="background:var(--warm);border-radius:8px;padding:14px;font-size:12px;color:var(--ink2);line-height:1.8;max-height:180px;overflow-y:auto;border:1px solid var(--border);margin-bottom:12px">
+        <strong>Kaizen Wellbeing — Informed Consent</strong><br/><br/>
+        <strong>1. Confidentiality</strong> — All sessions are strictly confidential and will not be disclosed to your employer without your explicit consent, except where required by law.<br/><br/>
+        <strong>2. Data Protection</strong> — Your data is handled under UAE Personal Data Protection Law (PDPL).<br/><br/>
+        <strong>3. Session Policy</strong> — Sessions are 60 mins. Late arrival = remaining time only. No-show = session consumed. Reschedule requires more than 4 hrs notice. Therapist may leave after 15 mins.<br/><br/>
+        <strong>4. Voluntary</strong> — Participation is entirely voluntary and will not impact your employment.<br/><br/>
+        By signing, you confirm you have read and agree to these terms.
+      </div>
+      <div class="form-row">
+        <label class="form-label">E-Signature — Type your full name <span style="color:var(--red)">*</span></label>
+        <input class="form-input" id="esig" placeholder="Sarah Ahmed" oninput="checkSig(this)"/>
+      </div>
+      <div id="sig-preview" style="display:none;padding:10px 14px;border:1px solid var(--teal-mid);border-radius:8px;background:var(--teal-light);margin-top:8px">
+        <div style="font-size:10px;color:var(--ink3);margin-bottom:3px;text-transform:uppercase">Signed by</div>
+        <div id="sig-name" style="font-family:'Playfair Display',serif;font-size:20px;color:var(--teal)"></div>
+        <div style="font-size:10px;color:var(--ink3);margin-top:3px">${new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-top:14px">
+        <label style="display:flex;gap:8px;font-size:12px;cursor:pointer"><input type="checkbox" style="accent-color:var(--teal)"/> I understand my employer cannot see my personal information or sessions.</label>
+        <label style="display:flex;gap:8px;font-size:12px;cursor:pointer"><input type="checkbox" style="accent-color:var(--teal)"/> I agree to the session policies (late arrival, no-show, rescheduling cut-off).</label>
+        <label style="display:flex;gap:8px;font-size:12px;cursor:pointer"><input type="checkbox" style="accent-color:var(--teal)"/> I consent to my data being stored securely by Kaizen Wellbeing.</label>
+      </div>
+    </div>
+    <div style="display:flex;justify-content:space-between">
+      <button class="btn" onclick="rGo(2)">← Back</button>
+      <button class="btn btn-primary" style="padding:12px 28px" onclick="completeReg()">Complete Registration →</button>
+    </div>
+  </div>
+  <div id="rp-success" style="display:none;text-align:center;padding:40px 20px">
+    <div style="width:60px;height:60px;border-radius:50%;background:var(--teal-light);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:26px;color:var(--teal)">✓</div>
+    <div style="font-family:'Playfair Display',serif;font-size:22px;margin-bottom:8px">You're all set, Sarah!</div>
+    <div style="font-size:13px;color:var(--ink3);margin-bottom:24px">Your account is active and consent form signed. Find your therapist to book your first session.</div>
+    <button class="btn btn-primary" style="padding:12px 28px" onclick="showPage('emp-fyt',true)">Find Your Therapist →</button>
+  </div>
+</div>
+</div>`;}
+
+function rGo(step){
+  [1,2,3].forEach(s=>{
+    document.getElementById('rp'+s).style.display=s===step?'block':'none';
+    const n=document.getElementById('rn'+s);
+    const l=document.getElementById('rl'+s);
+    if(n){n.className='step-num'+(s<step?' done':s===step?' active':'');if(s<step)n.textContent='✓';else n.textContent=s;}
+    if(l){l.className='step-label'+(s<=step?' active':'');}
+  });
+  if(document.getElementById('rl12')) document.getElementById('rl12').className='step-line'+(step>1?' done':'');
+  if(document.getElementById('rl23')) document.getElementById('rl23').className='step-line'+(step>2?' done':'');
+  document.querySelector('.main').scrollTop=0;
+}
+function checkSig(el){
+  const p=document.getElementById('sig-preview');
+  const n=document.getElementById('sig-name');
+  if(el.value.trim().length>2){p.style.display='block';n.textContent=el.value.trim();}
+  else p.style.display='none';
+}
+function completeReg(){
+  const s=document.getElementById('esig');
+  if(!s||s.value.trim().length<3){alert('Please type your full name to sign.');return;}
+  [1,2,3].forEach(i=>document.getElementById('rp'+i).style.display='none');
+  document.querySelector('.step-indicator').style.display='none';
+  document.getElementById('rp-success').style.display='block';
+}
+
+// ════════════════════════════════════════════════════════════
+// SHARED HELPERS
+// ════════════════════════════════════════════════════════════
+function openReschedule(actor,name){
+  document.getElementById('reschedule-panel-sub').textContent=`Rescheduling session with ${name}`;
+  document.getElementById('reschedule-mini-cal').innerHTML=renderMiniCalForModal();
+  document.getElementById('reschedule-slots').style.display='none';
+  document.getElementById('reschedule-panel').classList.add('open');
+}
+function closeSlidePanel(){document.getElementById('reschedule-panel').classList.remove('open');}
+function selectRescheduleSlot(el){
+  document.querySelectorAll('#reschedule-panel .slot').forEach(s=>s.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('reschedule-slots').style.display='block';
+}
+function confirmReschedule(){closeSlidePanel();alert('Session rescheduled! Updated Google Meet link sent to all parties.');}
+
+function openCancelEmployee(){
+  document.getElementById('cancel-reason-wrap').style.display='none';
+  document.getElementById('cancel-notice').textContent='The session slot will be released. You can rebook through Find Your Therapist whenever you\'re ready.';
+  document.getElementById('cancel-modal').classList.add('open');
+}
+function openCancelTherapist(name){
+  document.getElementById('cancel-reason-wrap').style.display='block';
+  document.getElementById('cancel-notice').textContent=`The employee will be notified with your reason and a reschedule link. The session hour will be returned to their organisation's package.`;
+  document.getElementById('cancel-modal').classList.add('open');
+}
+function confirmCancel(){closeModal('cancel-modal');alert('Session cancelled. All parties notified.');}
+function markNoShow(name){
+  if(confirm(`Mark ${name||'this session'} as No-Show?\n\nThe session hour will be deducted from the org package. The employee will be notified by email.`)){
+    alert(`No-show marked. ${name} has been notified.`);
+  }
+}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+function switchLog(el){document.querySelectorAll('.toggle-btn').forEach(b=>b.classList.remove('active'));el.classList.add('active');}
+
+// Reschedule slot selection triggers slot reveal
+document.addEventListener('click',function(e){
+  if(e.target.closest('#reschedule-mini-cal .mini-cal-day')&&!e.target.closest('.mini-cal-day.past')){
+    document.getElementById('reschedule-slots').style.display='block';
+  }
+});
+
+window.onload=()=>{
+  document.getElementById('role-select').value='employee';
+};
+</script>
+</body>
+</html>
